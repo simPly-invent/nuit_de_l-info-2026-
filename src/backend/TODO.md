@@ -54,9 +54,9 @@ Supabase fournit tout (offre gratuite, quotas à surveiller) :
 ## mobenhab — Storage et ingestion (contenu + visuels)
 
 ### `storage/`
-- [ ] Mettre en place le stockage des fichiers (Supabase)
-- [ ] Gérer l'upload et la lecture des assets (Wagon)
-- [ ] Servir les assets par URL pour que le front puisse les afficher
+- [x] Mettre en place le stockage des fichiers (Supabase) → bucket `nuitdelinfo`, voir `storage/bucket.ts`
+- [x] Gérer l'upload et la lecture des assets (Wagon)
+- [x] Servir les assets par URL pour que le front puisse les afficher
 
 ### `ingestion/`
 - [ ] Lister les sources autorisées (open source, licences compatibles)
@@ -69,7 +69,7 @@ Supabase fournit tout (offre gratuite, quotas à surveiller) :
 - [ ] Valider le format et la taille (png, jpg, webp, svg…) et rejeter le reste
 - [ ] Optimiser : redimensionner, compresser, générer des miniatures
 - [ ] Stocker le fichier dans `storage/` et enregistrer ses métadonnées en DB (URL, dimensions, source, licence, texte alternatif)
-- [ ] Éviter les doublons (hash du fichier)
+- [x] Éviter les doublons (hash du fichier) → chemin `images/<sha256>.<ext>`
 - [ ] Rattacher chaque visuel à son bloc `image` dans la page
 
 ---
