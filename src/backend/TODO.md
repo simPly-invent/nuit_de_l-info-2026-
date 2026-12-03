@@ -59,13 +59,13 @@ Supabase fournit tout (offre gratuite, quotas à surveiller) :
 - [x] Servir les assets par URL pour que le front puisse les afficher
 
 ### `ingestion/`
-- [ ] Lister les sources autorisées (open source, licences compatibles)
-- [ ] Écrire un script de récupération du contenu des sources
-- [ ] Transformer le contenu en pages/blocs et l'insérer en DB
-- [ ] Gérer la mise à jour (ne pas tout réimporter à chaque fois)
+- [x] Lister les sources autorisées (open source, licences compatibles) → Wikipédia fr, `ingestion/sources.ts`
+- [x] Écrire un script de récupération du contenu des sources → `ingestion/parser.ts`
+- [x] Transformer le contenu en wagons/objets/sources et l'insérer en DB → `ingestion/run.ts` (le front lit ces tables, pas pages/blocs)
+- [x] Gérer la mise à jour (ne pas tout réimporter à chaque fois)
 
 ### Ingestion des données visuelles (images, assets Wagon)
-- [ ] Récupérer les images/visuels des sources (vérifier la licence de chaque visuel)
+- [x] Récupérer les images/visuels des sources (vérifier la licence de chaque visuel) → seulement PD / CC0 / CC BY / CC BY-SA
 - [x] Valider le format et la taille (png, jpg, webp, svg…) et rejeter le reste → `storage/imageProcessor.ts`
 - [x] Optimiser : redimensionner, compresser, générer des miniatures
 - [ ] Stocker le fichier dans `storage/` et enregistrer ses métadonnées en DB (URL, dimensions, source, licence, texte alternatif)
