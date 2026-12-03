@@ -21,13 +21,24 @@
 <body>
   <h1>Test DB — profiles <small>serveur de test, à supprimer quand la vraie API sera prête</small></h1>
 
+  <p id="me">Connecté : …</p>
+
   <div class="grid">
     <fieldset>
       <legend>Inscription (compte + profil)</legend>
       <input id="c-email" type="email" placeholder="email">
-      <input id="c-password" type="password" placeholder="mot de passe (6+ caractères)">
+      <input id="c-password" type="password" placeholder="mot de passe (8+ caractères)">
       <input id="c-username" placeholder="pseudo (3-30 : lettres, chiffres, _ -)">
       <button onclick="createUser()">Créer</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Connexion</legend>
+      <input id="l-email" type="email" placeholder="email">
+      <input id="l-password" type="password" placeholder="mot de passe">
+      <button onclick="loginUser()">Se connecter</button>
+      <button onclick="call('POST', '/auth/logout')">Se déconnecter</button>
+      <button onclick="call('GET', '/auth/me')">Qui suis-je ?</button>
     </fieldset>
 
     <fieldset>
@@ -82,10 +93,29 @@
         $('status').textContent = 'Serveur injoignable : ' + e.message
         $('status').className = 'err'
       }
+      refreshMe()
     }
 
+    // Affiche l'utilisateur connecté (le cookie httpOnly est envoyé automatiquement)
+    async function refreshMe() {
+      try {
+        const res = await fetch('/auth/me')
+        const data = await res.json()
+        $('me').textContent = res.ok
+          ? 'Connecté : ' + (data.profile ? data.profile.username : '(sans profil)') + ' — ' + data.email + ' — ' + data.id
+          : 'Non connecté'
+      } catch {
+        $('me').textContent = 'Serveur injoignable'
+      }
+    }
+    refreshMe()
+
     function createUser() {
-      call('POST', '/api/users', { email: val('c-email'), password: $('c-password').value, username: val('c-username') })
+      call('POST', '/auth/register', { email: val('c-email'), password: $('c-password').value, username: val('c-username') })
+    }
+
+    function loginUser() {
+      call('POST', '/auth/login', { email: val('l-email'), password: $('l-password').value })
     }
 
     function updateUser() {
