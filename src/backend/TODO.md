@@ -74,6 +74,21 @@ Supabase fournit tout (offre gratuite, quotas à surveiller) :
 
 ---
 
+### État au 04/12 (mobenhab)
+- [x] Base remplie : 4 wagons réels (2006-2025), 12 objets, 12 sources (`npx tsx src/backend/ingestion/run.ts`)
+- [x] `conducteur.glb` envoyé à la racine du bucket `modeles` (depuis `design/chauffeur_train/`)
+- [ ] Images des objets : lancer `ingestion/objets_images.sql` dans Supabase (SQL Editor), puis relancer `run.ts`
+- [ ] Front : lire `image_url` / `image_thumb_url` et afficher `image_credit` (obligatoire pour les licences CC BY)
+- [ ] Faire relire `ingestion/sources.ts` (noms, années, inventeurs, titres des wagons 2 à 4)
+- [ ] Modèle du wagon : `design/wagon_origin/wagon_origin.glb` ne respecte pas le format attendu par le front
+      (mesuré : 3 m × 14 m le long de Z, de z = 0 à 14 ; attendu : 20 m × 5 m le long de X, centré). À réexporter avant upload.
+- [ ] Wagons futurs (2027-2046) : contenu imaginé, à écrire à part et à présenter comme de la fiction
+
+> ⚠️ Changement d'architecture : le front lit directement les tables `wagons` / `objets` / `sources`
+> dans Supabase (clé publique, lecture seule, voir SUPABASE.md sur la branche `wassim`).
+> Les tables `pages` / `blocks`, la table `assets` et le stream SSE ci-dessous ne sont pas utilisés
+> pour l'instant : à confirmer avec l'équipe avant de les développer.
+
 ## Points de synchro entre vous deux
 - [ ] mobenais ↔ mobenhab : format des blocs insérés en DB par l'ingestion
 - [ ] Structure de la table des assets (id, URL, dimensions, source, licence, alt, hash)
