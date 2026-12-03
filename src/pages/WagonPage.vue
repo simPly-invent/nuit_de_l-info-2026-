@@ -2,6 +2,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getWagon, getWagons } from '../api.js'
+import { prechargerWagon } from '../modeles.js'
 import BarreWagon from '../components/BarreWagon.vue'
 import SceneWagon from '../components/SceneWagon.vue'
 import ListeObjets from '../components/ListeObjets.vue'
@@ -36,8 +37,21 @@ onMounted(async () => {
   } catch (e) {
     console.error(e)
     erreur.value = "Impossible d'ouvrir ce wagon : le serveur ne répond pas ou le wagon n'existe pas."
+    return
   }
+  prechargerSuivant()
 })
+
+// Pendant la visite, on prépare le wagon suivant : en passant la porte, il s'ouvre sans attente
+async function prechargerSuivant() {
+  await prechargerWagon(wagon.value) // d'abord finir le wagon actuel, pour ne pas le ralentir
+  if (!suivant.value) return
+  try {
+    await prechargerWagon(await getWagon(suivant.value.id))
+  } catch {
+    // Pas grave : il se chargera normalement en passant la porte
+  }
+}
 
 const place = computed(() => wagons.value.findIndex((w) => String(w.id) === String(route.params.id)))
 const precedent = computed(() => wagons.value[place.value - 1] || null)

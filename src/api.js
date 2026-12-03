@@ -11,36 +11,40 @@ const USE_MOCK = true
 const CHEMIN_CONDUCTEUR = 'conducteur.glb'
 
 /** [{ id, debut, fin, titre, periode }], dans l'ordre du train */
-export async function getWagons() {
-  let reponse
-  if (USE_MOCK) {
-    reponse = await mock.selectWagons()
-  } else {
-    reponse = await lireSupabase().from('wagons').select('id, debut, fin, titre, periode, ordre').order('ordre')
-  }
-  return verifier(reponse).map(convertirWagon)
+export function getWagons() {
+  return enMemoire('wagons', async () => {
+    let reponse
+    if (USE_MOCK) {
+      reponse = await mock.selectWagons()
+    } else {
+      reponse = await lireSupabase().from('wagons').select('id, debut, fin, titre, periode, ordre').order('ordre')
+    }
+    return verifier(reponse).map(convertirWagon)
+  })
 }
 
 /** { id, debut, fin, titre, periode, modele, conducteur, objets: [{ id, nom, annee, modele, position }] } */
-export async function getWagon(id) {
-  let reponse
-  if (USE_MOCK) {
-    reponse = await mock.selectWagonAvecObjets(id)
-  } else {
-    reponse = await lireSupabase()
-      .from('wagons')
-      .select('id, debut, fin, titre, periode, modele_path, objets(id, nom, annee, modele_path, position_x, position_y, position_z)')
-      .eq('id', id)
-      .order('annee', { referencedTable: 'objets' })
-      .single() // erreur si le wagon n'existe pas
-  }
-  const ligne = verifier(reponse)
-  return {
-    ...convertirWagon(ligne),
-    modele: urlModele(ligne.modele_path),
-    conducteur: urlModele(CHEMIN_CONDUCTEUR),
-    objets: (ligne.objets || []).map(convertirObjetExpose),
-  }
+export function getWagon(id) {
+  return enMemoire(`wagon-${id}`, async () => {
+    let reponse
+    if (USE_MOCK) {
+      reponse = await mock.selectWagonAvecObjets(id)
+    } else {
+      reponse = await lireSupabase()
+        .from('wagons')
+        .select('id, debut, fin, titre, periode, modele_path, objets(id, nom, annee, modele_path, position_x, position_y, position_z)')
+        .eq('id', id)
+        .order('annee', { referencedTable: 'objets' })
+        .single() // erreur si le wagon n'existe pas
+    }
+    const ligne = verifier(reponse)
+    return {
+      ...convertirWagon(ligne),
+      modele: urlModele(ligne.modele_path),
+      conducteur: urlModele(CHEMIN_CONDUCTEUR),
+      objets: (ligne.objets || []).map(convertirObjetExpose),
+    }
+  })
 }
 
 /** { id, nom, annee, periode, description, image: { url, credit, page } ou null, sources: [{ title, url }] } */
@@ -95,6 +99,19 @@ function urlModele(chemin) {
 }
 
 // --- Outils ---
+
+// Réponses déjà demandées (clé → promesse) : un wagon préchargé s'ouvre sans attendre le serveur.
+// Gardées jusqu'au rechargement de la page.
+const dejaDemande = new Map()
+
+function enMemoire(cle, charger) {
+  if (!dejaDemande.has(cle)) {
+    const promesse = charger()
+    promesse.catch(() => dejaDemande.delete(cle)) // en cas d'erreur, on redemandera (bouton « Réessayer »)
+    dejaDemande.set(cle, promesse)
+  }
+  return dejaDemande.get(cle)
+}
 
 // Supabase renvoie { data, error } : si error est rempli, la page affichera son état d'erreur
 function verifier(reponse) {
