@@ -1,0 +1,33 @@
+# Secrets (clés Supabase) : seul .env.example, sans vraies valeurs, est partagé
+.env
+.env.*
+!.env.example
+
+# Dépendances (recréées par npm install)
+node_modules/
+__pycache__/
+.venv/
+
+# Site construit par npm run build
+dist/
+dist-ssr/
+*.local
+
+# Vercel (lien local vers le projet)
+.vercel/
+
+# Journaux
+*.log
+
+# Fichiers propres à chacun : IA, éditeur, système
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.vscode/
+.idea/
+*.un~
+.DS_Store
+Thumbs.db
+
+# Blender : copies de sauvegarde automatiques (.blend1, .blend2…)
+*.blend[0-9]
