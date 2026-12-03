@@ -66,8 +66,8 @@ Supabase fournit tout (offre gratuite, quotas à surveiller) :
 
 ### Ingestion des données visuelles (images, assets Wagon)
 - [ ] Récupérer les images/visuels des sources (vérifier la licence de chaque visuel)
-- [ ] Valider le format et la taille (png, jpg, webp, svg…) et rejeter le reste
-- [ ] Optimiser : redimensionner, compresser, générer des miniatures
+- [x] Valider le format et la taille (png, jpg, webp, svg…) et rejeter le reste → `storage/imageProcessor.ts`
+- [x] Optimiser : redimensionner, compresser, générer des miniatures
 - [ ] Stocker le fichier dans `storage/` et enregistrer ses métadonnées en DB (URL, dimensions, source, licence, texte alternatif)
 - [x] Éviter les doublons (hash du fichier) → chemin `images/<sha256>.<ext>`
 - [ ] Rattacher chaque visuel à son bloc `image` dans la page
