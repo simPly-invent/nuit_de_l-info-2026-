@@ -1,0 +1,9 @@
+# Secrets (clés Supabase)
+.env
+.env.*
+!.env.example
+
+# Dépendances
+node_modules/
+__pycache__/
+.venv/
