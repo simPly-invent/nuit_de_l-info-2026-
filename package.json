@@ -1,0 +1,30 @@
+{
+  "name": "nuit_de_l-info-2026-",
+  "version": "1.0.0",
+  "description": "``` backend (db, storage, ingestion) ──► api ══stream══► frontend (affichage) ```",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/simPly-invent/nuit_de_l-info-2026-.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/simPly-invent/nuit_de_l-info-2026-/issues"
+  },
+  "homepage": "https://github.com/simPly-invent/nuit_de_l-info-2026-#readme",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "dotenv": "^18.0.10",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
+  }
+}
