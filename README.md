@@ -14,7 +14,8 @@ npm install     # une seule fois
 npm run dev     # http://localhost:5173
 ```
 
-Par défaut, le site utilise les fausses données de `src/mock.js` (`USE_MOCK = true` dans `src/api.js`).
+Par défaut, le site lit la base Supabase : remplir d'abord `.env` (voir « Brancher Supabase »).
+Pour travailler sans base, passer `USE_MOCK` à `true` dans `src/api.js` : le site utilise alors les fausses données de `src/mock.js`.
 
 ## Pages
 
@@ -29,8 +30,7 @@ Par défaut, le site utilise les fausses données de `src/mock.js` (`USE_MOCK = 
 ## Brancher Supabase
 
 1. Copier `.env.example` en `.env` et remplir `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY`.
-2. Dans `src/api.js`, passer `USE_MOCK` à `false`.
-3. Relancer `npm run dev`.
+2. Relancer `npm run dev`.
 
 Le SQL des tables, la sécurité, le bucket `modeles` et les règles des modèles Blender sont dans [`SUPABASE.md`](SUPABASE.md).
 ⚠️ Seulement la clé **publishable** dans le front, jamais la clé secrète (`service_role`).
@@ -39,7 +39,7 @@ Le SQL des tables, la sécurité, le bucket `modeles` et les règles des modèle
 
 - **Logo** : `src/components/AppLogo.vue` (commentaire dans le fichier).
 - **Modèles 3D** (wagons, objets, conducteur `conducteur.glb`) : dans le bucket Supabase `modeles`. Les règles Blender sont dans `SUPABASE.md`. Tant qu'un modèle manque, une forme simple le remplace.
-- Pour tester un modèle sans Supabase : le mettre dans `public/modeles/` (même chemin que dans le bucket).
+- Pour tester un modèle sans Supabase (mode mock) : le mettre dans `public/modeles/` (même chemin que dans le bucket). Ce dossier reste en local : il n'est pas commité.
 
 ## Déployer sur Vercel
 

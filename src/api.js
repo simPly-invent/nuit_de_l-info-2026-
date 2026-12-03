@@ -5,7 +5,7 @@ import { supabase } from './supabase.js'
 import * as mock from './mock.js'
 
 // true = fausses données de mock.js, false = base Supabase (voir .env)
-const USE_MOCK = true
+const USE_MOCK = false
 
 // Le même conducteur (modèle Blender) dans tous les wagons
 const CHEMIN_CONDUCTEUR = 'conducteur.glb'
