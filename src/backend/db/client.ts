@@ -1,6 +1,14 @@
 import 'dotenv/config';
+import { createClient } from '@supabase/supabase-js';
 
+
+const key = process.env.SUPABASE_SERVICE_ROLE_KEY
 const url = process.env.SUPABASE_URL
+if (!url || !key) {
+	throw new Error('...');
+};
 
-console.log('URL chargée :', process.env.SUPABASE_URL)
-console.log('Clé présente :', Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY))
+export const supabase = createClient<Database>(
+  url,
+  key
+)
