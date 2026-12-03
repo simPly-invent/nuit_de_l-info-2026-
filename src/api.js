@@ -43,17 +43,15 @@ export async function getWagon(id) {
   }
 }
 
-/** { id, nom, annee, periode, description, sources: [{ title, url }] } */
+/** { id, nom, annee, periode, description, image: { url, credit, page } ou null, sources: [{ title, url }] } */
 export async function getObjet(id) {
   let reponse
   if (USE_MOCK) {
     reponse = await mock.selectObjetAvecSources(id)
   } else {
-    reponse = await lireSupabase()
-      .from('objets')
-      .select('id, nom, annee, periode, description, sources(title, url)')
-      .eq('id', id)
-      .single()
+    // "*" et pas la liste des colonnes : tant que les colonnes image n'existent pas
+    // en base (objets_images.sql pas encore lancé), le billet marche quand même, sans image
+    reponse = await lireSupabase().from('objets').select('*, sources(title, url)').eq('id', id).single()
   }
   const ligne = verifier(reponse)
   return {
@@ -62,6 +60,7 @@ export async function getObjet(id) {
     annee: ligne.annee,
     periode: ligne.periode,
     description: ligne.description,
+    image: convertirImage(ligne),
     sources: (ligne.sources || []).map((source) => ({ title: source.title, url: source.url })),
   }
 }
@@ -80,6 +79,12 @@ function convertirObjetExpose(ligne) {
     modele: urlModele(ligne.modele_path),
     position: [ligne.position_x ?? 0, ligne.position_y ?? 0, ligne.position_z ?? 0],
   }
+}
+
+// Pas d'image sans son crédit : la licence des images (Wikimedia Commons) oblige à l'afficher
+function convertirImage(ligne) {
+  if (!ligne.image_url || !ligne.image_credit) return null
+  return { url: ligne.image_url, credit: ligne.image_credit, page: ligne.image_source_url || null }
 }
 
 // Chemin dans le bucket "modeles" → adresse publique du .glb (null = forme de secours)

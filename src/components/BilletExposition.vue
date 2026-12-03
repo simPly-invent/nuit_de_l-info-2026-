@@ -10,6 +10,7 @@ const emit = defineEmits(['fermer'])
 const dialogue = ref(null)
 const objet = ref(null)
 const erreur = ref('')
+const imageCassee = ref(false)
 
 onMounted(async () => {
   dialogue.value.showModal()
@@ -45,6 +46,28 @@ onMounted(async () => {
         <span class="bg-vert px-2 py-1 text-billet">{{ objet.annee }}</span>
         <span class="bg-vert px-2 py-1 text-billet">{{ objet.periode === 'futur' ? 'Imaginé' : 'Réel' }}</span>
       </p>
+
+      <!-- Image + crédit obligatoire (auteur, licence) ; cachée si elle ne se charge pas -->
+      <figure v-if="objet.image && !imageCassee" class="mt-5">
+        <img
+          :src="objet.image.url"
+          :alt="objet.nom"
+          class="max-h-64 w-full border border-noir bg-creme object-contain"
+          @error="imageCassee = true"
+        />
+        <figcaption class="mt-1 font-mono text-[11px] leading-snug">
+          {{ objet.image.credit }}
+          <a
+            v-if="objet.image.page"
+            :href="objet.image.page"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-vert underline underline-offset-2"
+          >
+            Voir la page de l'image<span class="sr-only"> (nouvel onglet)</span>
+          </a>
+        </figcaption>
+      </figure>
 
       <p class="mt-5 leading-relaxed">{{ objet.description }}</p>
 
