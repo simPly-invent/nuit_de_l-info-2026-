@@ -46,6 +46,7 @@ function attendre(ms) {
 
 // --- Fausses tables ---
 // modele_path : chemin du .glb dans le bucket ; en mock, fichier de public/modeles/ (null = forme de secours)
+// Pour l'instant, les 8 wagons utilisent le même modèle (en attendant un modèle par époque)
 // position_x / position_z : x de -10 (porte arrière) à 10 (porte du fond), z de -2.5 à 2.5
 
 // Table "wagons"
@@ -57,7 +58,7 @@ export const wagons = [
     titre: "De l'infiniment petit à l'infiniment grand",
     periode: 'reel',
     ordre: 1,
-    modele_path: null,
+    modele_path: 'wagon.glb',
   },
   {
     id: 2,
@@ -66,7 +67,7 @@ export const wagons = [
     titre: "Réécrire le vivant, écouter l'Univers",
     periode: 'reel',
     ordre: 2,
-    modele_path: null,
+    modele_path: 'wagon.glb',
   },
   {
     id: 3,
@@ -75,7 +76,7 @@ export const wagons = [
     titre: 'Apprendre, observer, soigner',
     periode: 'reel',
     ordre: 3,
-    modele_path: null,
+    modele_path: 'wagon.glb',
   },
   {
     id: 4,
@@ -84,7 +85,7 @@ export const wagons = [
     titre: 'Voir plus loin, protéger la Terre',
     periode: 'reel',
     ordre: 4,
-    modele_path: null,
+    modele_path: 'wagon.glb',
   },
   {
     id: 5,
@@ -93,7 +94,7 @@ export const wagons = [
     titre: "De l'eau et des mots pour tous",
     periode: 'futur',
     ordre: 5,
-    modele_path: null,
+    modele_path: 'wagon.glb',
   },
   {
     id: 6,
@@ -102,7 +103,7 @@ export const wagons = [
     titre: 'Soigner et habiter autrement',
     periode: 'futur',
     ordre: 6,
-    modele_path: null,
+    modele_path: 'wagon.glb',
   },
   {
     id: 7,
@@ -111,7 +112,7 @@ export const wagons = [
     titre: 'Réparer la planète',
     periode: 'futur',
     ordre: 7,
-    modele_path: null,
+    modele_path: 'wagon.glb',
   },
   {
     id: 8,
@@ -120,7 +121,7 @@ export const wagons = [
     titre: "Relier l'Humanité",
     periode: 'futur',
     ordre: 8,
-    modele_path: null,
+    modele_path: 'wagon.glb',
   },
 ]
 
