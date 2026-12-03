@@ -29,5 +29,8 @@ CLAUDE.local.md
 .DS_Store
 Thumbs.db
 
+# Modèles 3D de test en local (les vrais sont dans le bucket Supabase « modeles »)
+public/modeles/
+
 # Blender : copies de sauvegarde automatiques (.blend1, .blend2…)
 *.blend[0-9]
