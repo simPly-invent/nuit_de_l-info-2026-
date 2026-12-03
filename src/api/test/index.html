@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Test DB — profiles</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    h1 { font-size: 1.4rem; }
+    h1 small { font-weight: normal; color: #888; font-size: .8rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    fieldset { border: 1px solid #ddd; border-radius: 8px; padding: .8rem 1rem; }
+    legend { font-weight: 600; padding: 0 .3rem; }
+    input { display: block; width: 100%; box-sizing: border-box; margin: .3rem 0; padding: .4rem; }
+    button { margin-top: .3rem; padding: .4rem .8rem; cursor: pointer; }
+    button.danger { color: #b00; }
+    #status { font-weight: 600; margin: 1rem 0 .3rem; }
+    .ok { color: #17803d; } .err { color: #b00; }
+    pre { background: #f5f5f5; border-radius: 8px; padding: 1rem; overflow: auto; max-height: 400px; }
+  </style>
+</head>
+<body>
+  <h1>Test DB — profiles <small>serveur de test, à supprimer quand la vraie API sera prête</small></h1>
+
+  <div class="grid">
+    <fieldset>
+      <legend>Inscription (compte + profil)</legend>
+      <input id="c-email" type="email" placeholder="email">
+      <input id="c-password" type="password" placeholder="mot de passe (6+ caractères)">
+      <input id="c-username" placeholder="pseudo (3-30 : lettres, chiffres, _ -)">
+      <button onclick="createUser()">Créer</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Chercher</legend>
+      <input id="s-username" placeholder="pseudo">
+      <button onclick="call('GET', '/api/users/by-username/' + enc('s-username'))">Par pseudo</button>
+      <button onclick="call('GET', '/api/username-taken/' + enc('s-username'))">Pseudo pris ?</button>
+      <input id="s-id" placeholder="id (uuid)">
+      <button onclick="call('GET', '/api/users/' + enc('s-id'))">Par id</button>
+      <button onclick="call('GET', '/api/users')">Lister tous</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Modifier</legend>
+      <input id="u-id" placeholder="id (uuid)">
+      <input id="u-username" placeholder="nouveau pseudo (vide = inchangé)">
+      <input id="u-avatar" placeholder="URL avatar (vide = inchangé)">
+      <button onclick="updateUser()">Modifier</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Supprimer (compte + profil)</legend>
+      <input id="d-id" placeholder="id (uuid)">
+      <button class="danger" onclick="deleteUser()">Supprimer</button>
+    </fieldset>
+  </div>
+
+  <div id="status">Prêt.</div>
+  <pre id="out">—</pre>
+
+  <script>
+    const $ = (id) => document.getElementById(id)
+    const val = (id) => $(id).value.trim()
+    const enc = (id) => encodeURIComponent(val(id))
+
+    async function call(method, path, body) {
+      $('status').textContent = method + ' ' + path + ' …'
+      $('status').className = ''
+      try {
+        const res = await fetch(path, {
+          method,
+          headers: body ? { 'Content-Type': 'application/json' } : {},
+          body: body ? JSON.stringify(body) : undefined,
+        })
+        const data = await res.json()
+        $('status').textContent = method + ' ' + path + ' → ' + res.status
+        $('status').className = res.ok ? 'ok' : 'err'
+        $('out').textContent = JSON.stringify(data, null, 2)
+        // Pré-remplit les ids pour enchaîner les tests
+        if (res.ok && data && data.id) ['s-id', 'u-id', 'd-id'].forEach((f) => ($(f).value = data.id))
+      } catch (e) {
+        $('status').textContent = 'Serveur injoignable : ' + e.message
+        $('status').className = 'err'
+      }
+    }
+
+    function createUser() {
+      call('POST', '/api/users', { email: val('c-email'), password: $('c-password').value, username: val('c-username') })
+    }
+
+    function updateUser() {
+      const changes = {}
+      if (val('u-username')) changes.username = val('u-username')
+      if (val('u-avatar')) changes.avatar_url = val('u-avatar')
+      call('PATCH', '/api/users/' + enc('u-id'), changes)
+    }
+
+    function deleteUser() {
+      if (confirm('Supprimer ce compte et son profil ?')) call('DELETE', '/api/users/' + enc('d-id'))
+    }
+  </script>
+</body>
+</html>

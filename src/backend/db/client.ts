@@ -8,7 +8,7 @@ if (!url || !key) {
 	throw new Error('...');
 };
 
-export const supabase = createClient<Database>(
+export const supabase = createClient(
   url,
   key
 )
