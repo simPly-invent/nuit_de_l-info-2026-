@@ -4,7 +4,10 @@
   "description": "``` backend (db, storage, ingestion) ──► api ══stream══► frontend (affichage) ```",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "api": "tsx src/api/server.ts",
+    "api:test": "tsx src/api/test/server.ts",
+    "typecheck": "tsc --noEmit"
   },
   "repository": {
     "type": "git",

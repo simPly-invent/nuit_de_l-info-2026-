@@ -60,6 +60,14 @@
     </fieldset>
 
     <fieldset>
+      <legend>Stream d'une page (SSE)</legend>
+      <input id="p-slug" placeholder="slug de la page">
+      <button onclick="call('GET', '/pages')">Lister les pages</button>
+      <button onclick="streamPage()">Streamer</button>
+      <div id="stream" style="margin-top:.5rem"></div>
+    </fieldset>
+
+    <fieldset>
       <legend>Supprimer (compte + profil)</legend>
       <input id="d-id" placeholder="id (uuid)">
       <button class="danger" onclick="deleteUser()">Supprimer</button>
@@ -112,6 +120,38 @@
 
     function createUser() {
       call('POST', '/auth/register', { email: val('c-email'), password: $('c-password').value, username: val('c-username') })
+    }
+
+    // Exemple de lecture du stream, tel que le front devra le faire
+    let es = null
+    function streamPage() {
+      if (es) es.close()
+      const box = $('stream')
+      box.innerHTML = ''
+      const log = []
+      es = new EventSource('/pages/' + enc('p-slug') + '/stream')
+      es.onmessage = (e) => {
+        const msg = JSON.parse(e.data)
+        log.push(msg)
+        $('out').textContent = JSON.stringify(log, null, 2)
+        const el = document.createElement('div')
+        if (msg.type === 'page') { el.innerHTML = '<b></b>'; el.firstChild.textContent = msg.data.title }
+        else if (msg.type === 'image' && msg.data.asset) {
+          el.innerHTML = '<img style="max-width:100%">'
+          el.firstChild.src = msg.data.asset.url
+          el.firstChild.alt = msg.data.asset.alt || ''
+        }
+        else if (msg.type === 'end' || msg.type === 'error') {
+          es.close() // indispensable : sinon EventSource se reconnecte
+          el.textContent = msg.type === 'end' ? '— fin (' + msg.data.blocks + ' blocs) —' : 'Erreur : ' + msg.data.message
+          el.className = msg.type === 'end' ? 'ok' : 'err'
+        }
+        else el.textContent = '[' + msg.type + '] ' + JSON.stringify(msg.data.content)
+        box.appendChild(el)
+      }
+      es.onerror = () => { es.close(); $('status').textContent = 'Stream interrompu'; $('status').className = 'err' }
+      $('status').textContent = 'GET /pages/' + val('p-slug') + '/stream (SSE) …'
+      $('status').className = ''
     }
 
     function loginUser() {

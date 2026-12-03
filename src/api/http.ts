@@ -15,9 +15,14 @@ export function send(res: ServerResponse, status: number, body: unknown, cookies
   res.end(JSON.stringify(body, null, 2))
 }
 
+const MAX_BODY = 100_000 // 100 Ko : largement assez pour du JSON de formulaire
+
 export async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> {
   let raw = ''
-  for await (const chunk of req) raw += chunk
+  for await (const chunk of req) {
+    raw += chunk
+    if (raw.length > MAX_BODY) throw new HttpError(413, 'Requête trop volumineuse')
+  }
   if (!raw) return {}
   try {
     const data = JSON.parse(raw)
