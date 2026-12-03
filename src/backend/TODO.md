@@ -68,7 +68,7 @@ Supabase fournit tout (offre gratuite, quotas à surveiller) :
 - [x] Récupérer les images/visuels des sources (vérifier la licence de chaque visuel) → seulement PD / CC0 / CC BY / CC BY-SA
 - [x] Valider le format et la taille (png, jpg, webp, svg…) et rejeter le reste → `storage/imageProcessor.ts`
 - [x] Optimiser : redimensionner, compresser, générer des miniatures
-- [ ] Stocker le fichier dans `storage/` et enregistrer ses métadonnées en DB (URL, dimensions, source, licence, texte alternatif)
+- [x] Stocker le fichier dans `storage/` et enregistrer ses métadonnées en DB (URL, dimensions, source, licence, texte alternatif)
 - [x] Éviter les doublons (hash du fichier) → chemin `images/<sha256>.<ext>`
 - [ ] Rattacher chaque visuel à son bloc `image` dans la page
 
@@ -77,7 +77,7 @@ Supabase fournit tout (offre gratuite, quotas à surveiller) :
 ### État au 04/12 (mobenhab)
 - [x] Base remplie : 4 wagons réels (2006-2025), 12 objets, 12 sources (`npx tsx src/backend/ingestion/run.ts`)
 - [x] `conducteur.glb` envoyé à la racine du bucket `modeles` (depuis `design/chauffeur_train/`)
-- [ ] Images des objets : lancer `ingestion/objets_images.sql` dans Supabase (SQL Editor), puis relancer `run.ts`
+- [x] Images des objets : 10 sur 12 importées (AlphaGo et vaccins à ARN : pas d'image libre sur Wikipédia)
 - [ ] Front : lire `image_url` / `image_thumb_url` et afficher `image_credit` (obligatoire pour les licences CC BY)
 - [ ] Faire relire `ingestion/sources.ts` (noms, années, inventeurs, titres des wagons 2 à 4)
 - [ ] Modèle du wagon : `design/wagon_origin/wagon_origin.glb` ne respecte pas le format attendu par le front
