@@ -23,6 +23,7 @@ const TOUCHES = {
 function ouvrir() {
   nextTick(() => {
     jeu = creerJeu(canvas.value, { surHud: (h) => Object.assign(hud, h) })
+    if (import.meta.env.DEV) window.jeuHorsLigne = jeu // en dev : inspecter la partie depuis la console
     fenetre.value?.focus()
   })
   // Capture : le jeu passe avant les commandes du wagon (ZQSD, clic pour capturer la souris)
