@@ -35,6 +35,11 @@ const PHASES = [
   ['dispersion', 5], ['poursuite', 20], ['dispersion', 5], ['poursuite', Infinity],
 ]
 const NOMS_DIRECTIONS = { haut: HAUT, bas: BAS, gauche: GAUCHE, droite: DROITE }
+// Tampon des virages : on peut demander jusqu'à 2 virages d'avance, chacun valable 2 s
+const TAMPON_MAX = 2
+const TAMPON_DUREE = 2
+// Virage demandé un poil trop tard : accepté si la loco a dépassé le carrefour de moins de 0,3 case
+const TOLERANCE_RETARD = 0.3
 
 const reduireAnimations = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
@@ -84,7 +89,8 @@ export function creerJeu(canvas, { surHud = () => {} } = {}) {
     flash: 0,
   }
 
-  const loco = { x: DEPART.x, y: DEPART.y, dir: GAUCHE, voulue: GAUCHE, decide: false, anim: 0, vapeur: 0, regard: GAUCHE }
+  // file : virages demandés d'avance [{ d, t }] (t = moment de la demande, en secondes de jeu)
+  const loco = { x: DEPART.x, y: DEPART.y, dir: GAUCHE, file: [], decide: false, anim: 0, vapeur: 0, regard: GAUCHE }
   const bugs = BUGS.map((def, i) => ({ i, def, x: 0, y: 0, dir: GAUCHE, decide: false, etat: 'maison', effraye: false, attente: 0, anim: Math.random() }))
   const particules = []
   const textes = []
@@ -112,7 +118,7 @@ export function creerJeu(canvas, { surHud = () => {} } = {}) {
 
   // Remet tout le monde au départ (début de niveau ou après une vie perdue)
   function replacer() {
-    Object.assign(loco, { x: DEPART.x, y: DEPART.y, dir: GAUCHE, voulue: GAUCHE, decide: false, regard: GAUCHE })
+    Object.assign(loco, { x: DEPART.x, y: DEPART.y, dir: GAUCHE, file: [], decide: false, regard: GAUCHE })
     const departs = [
       { x: SORTIE.x, y: SORTIE.y, etat: 'libre', attente: 0 },
       { x: 10, y: MAISON_Y, etat: 'maison', attente: 0.5 },
@@ -176,7 +182,11 @@ export function creerJeu(canvas, { surHud = () => {} } = {}) {
         choisir(e)
         e.decide = true
       }
-      if (e.dir === AUCUNE) return
+      if (e.dir === AUCUNE) {
+        // À l'arrêt contre un mur : on redécidera à la prochaine image (sinon les touches ne répondent plus)
+        e.decide = false
+        return
+      }
       const horizontal = e.dir.x !== 0
       const p = horizontal ? e.x : e.y
       const s = horizontal ? e.dir.x : e.dir.y
@@ -198,15 +208,90 @@ export function creerJeu(canvas, { surHud = () => {} } = {}) {
     }
   }
 
+  // Au centre d'une case : prend le premier virage du tampon s'il est possible ici,
+  // sinon continue tout droit (ou s'arrête contre le mur). Le virage reste en attente sinon.
   function choisirLoco(e) {
     const cx = Math.round(e.x)
     const cy = Math.round(e.y)
-    if (e.voulue !== AUCUNE && estLibre(cx + e.voulue.x, cy + e.voulue.y)) {
-      e.dir = e.voulue
+    nettoyerTampon()
+    const prochain = e.file[0]?.d
+    if (prochain && estLibre(cx + prochain.x, cy + prochain.y)) {
+      e.dir = prochain
+      e.file.shift()
     } else if (e.dir !== AUCUNE && !estLibre(cx + e.dir.x, cy + e.dir.y)) {
       e.dir = AUCUNE
     }
     if (e.dir !== AUCUNE) e.regard = e.dir
+  }
+
+  // Retire les virages trop vieux, et ceux qui vont déjà dans le sens de la marche (rien à faire)
+  function nettoyerTampon() {
+    const f = loco.file
+    while (f.length && (etat.temps - f[0].t > TAMPON_DUREE || (f[0].d === loco.dir && loco.dir !== AUCUNE))) f.shift()
+  }
+
+  /** Une direction demandée par le joueur : demi-tour immédiat, virage rattrapé, ou mise en tampon. */
+  function demanderDirection(d) {
+    const f = loco.file
+    nettoyerTampon()
+    // Demi-tour : tout de suite, sans attendre un carrefour (et le tampon est oublié)
+    if (loco.dir !== AUCUNE && d === opposee(loco.dir)) {
+      f.length = 0
+      loco.dir = d
+      loco.regard = d
+      loco.decide = true
+      return
+    }
+    // Virage demandé juste après le carrefour : on recule la loco sur le carrefour et on tourne
+    if (!f.length && loco.dir !== AUCUNE && d !== loco.dir && rattraperVirage(d)) return
+    if (f.length && f[f.length - 1].d === d) {
+      f[f.length - 1].t = etat.temps // même demande répétée (touche maintenue) : on la rafraîchit
+      return
+    }
+    if (!f.length && d === loco.dir) return
+    f.push({ d, t: etat.temps })
+    if (f.length > TAMPON_MAX) f.shift()
+    // À l'arrêt contre un mur : la décision se refait à la prochaine image
+    if (loco.dir === AUCUNE) loco.decide = false
+  }
+
+  function rattraperVirage(d) {
+    const horizontal = loco.dir.x !== 0
+    const p = horizontal ? loco.x : loco.y
+    const s = horizontal ? loco.dir.x : loco.dir.y
+    const centre = s > 0 ? Math.floor(p + 1e-6) : Math.ceil(p - 1e-6) // le carrefour qu'on vient de passer
+    const retard = Math.abs(p - centre)
+    if (retard < 1e-6 || retard > TOLERANCE_RETARD) return false
+    const cx = horizontal ? centre : Math.round(loco.x)
+    const cy = horizontal ? Math.round(loco.y) : centre
+    if (!estLibre(cx + d.x, cy + d.y)) return false
+    // On repart du carrefour dans la nouvelle direction, avec l'avance déjà parcourue
+    loco.x = cx + d.x * retard
+    loco.y = cy + d.y * retard
+    loco.dir = d
+    loco.regard = d
+    loco.decide = false
+    return true
+  }
+
+  /** Le carrefour où le prochain virage du tampon sera pris (pour l'afficher), ou null. */
+  function carrefourPrevu() {
+    const prochain = loco.file[0]?.d
+    if (!prochain || loco.dir === AUCUNE) return null
+    const horizontal = loco.dir.x !== 0
+    const p = horizontal ? loco.x : loco.y
+    const s = horizontal ? loco.dir.x : loco.dir.y
+    const auCentre = Math.abs(p - Math.round(p)) < 1e-6
+    let x = horizontal ? (auCentre ? Math.round(p) : s > 0 ? Math.ceil(p) : Math.floor(p)) : Math.round(loco.x)
+    let y = horizontal ? Math.round(loco.y) : auCentre ? Math.round(p) : s > 0 ? Math.ceil(p) : Math.floor(p)
+    for (let pas = 0; pas < LARGEUR; pas++) {
+      if (estLibre(x + prochain.x, y + prochain.y)) return { x, y, d: prochain }
+      if (!estLibre(x + loco.dir.x, y + loco.dir.y)) return null // mur avant tout carrefour : on s'arrêtera
+      x += loco.dir.x
+      y += loco.dir.y
+      if (x < 0 || x >= LARGEUR) return null // tunnel : pas de prévision
+    }
+    return null
   }
 
   function cibleDuBug(bug) {
@@ -368,12 +453,7 @@ export function creerJeu(canvas, { surHud = () => {} } = {}) {
       }
     }
 
-    // La locomotive : demi-tour possible à tout moment
-    if (loco.voulue !== AUCUNE && loco.dir !== AUCUNE && loco.voulue.x === -loco.dir.x && loco.voulue.y === -loco.dir.y) {
-      loco.dir = loco.voulue
-      loco.regard = loco.dir
-      loco.decide = true
-    }
+    // La locomotive (les demi-tours et virages rattrapés sont gérés dès l'appui, voir demanderDirection)
     const avant = loco.dir
     avancer(loco, vitesseLoco() * dt, choisirLoco)
     if (loco.dir !== AUCUNE || avant !== AUCUNE) loco.anim += dt * 10
@@ -821,6 +901,9 @@ export function creerJeu(canvas, { surHud = () => {} } = {}) {
       for (const bug of bugs) dessinerEntite(bug.x, bug.y, (px, py) => dessinerBug(bug, px, py))
     }
 
+    // Virage en attente : chevron sur le carrefour où il sera pris
+    if (etat.phase === 'jeu') dessinerVirageAttendu()
+
     // Locomotive
     if (etat.phase !== 'mort') dessinerEntite(loco.x, loco.y, (px, py) => dessinerLoco(px, py))
 
@@ -871,6 +954,29 @@ export function creerJeu(canvas, { surHud = () => {} } = {}) {
     ctx.beginPath()
     ctx.arc(fx, fy, 44, 0, Math.PI * 2)
     ctx.fill()
+  }
+
+  function dessinerVirageAttendu() {
+    const c = carrefourPrevu()
+    if (!c) return
+    const px = c.x * T + T / 2 + c.d.x * 6
+    const py = c.y * T + T / 2 + BANDEAU + c.d.y * 6
+    const angle = Math.atan2(c.d.y, c.d.x)
+    ctx.save()
+    ctx.translate(px, py)
+    ctx.rotate(angle)
+    ctx.globalAlpha = 0.55 + 0.35 * Math.sin(etat.temps * 12)
+    ctx.strokeStyle = '#ffd97a'
+    ctx.shadowColor = '#f2b33d'
+    ctx.shadowBlur = 6
+    ctx.lineWidth = 1.5
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(-2, -3.5)
+    ctx.lineTo(1.5, 0)
+    ctx.lineTo(-2, 3.5)
+    ctx.stroke()
+    ctx.restore()
   }
 
   function dessinerLoco(px, py) {
@@ -1031,7 +1137,7 @@ export function creerJeu(canvas, { surHud = () => {} } = {}) {
       action()
       return
     }
-    loco.voulue = d
+    demanderDirection(d)
   }
 
   /** Touche « action » (Entrée, espace, toucher) : démarre ou relance la partie. */
@@ -1078,6 +1184,10 @@ export function creerJeu(canvas, { surHud = () => {} } = {}) {
     basculerPause,
     get etat() {
       return { ...etat }
+    },
+    // Pour les tests (console ou Playwright) : position, direction et virages en attente
+    get loco() {
+      return { x: loco.x, y: loco.y, dir: Object.keys(NOMS_DIRECTIONS).find((n) => NOMS_DIRECTIONS[n] === loco.dir) || 'arret', file: loco.file.length }
     },
     detruire() {
       actif = false
