@@ -1,5 +1,5 @@
 <script setup>
-import { t } from '../voyage.js'
+import { t, traduit } from '../voyage.js'
 import { ref, onMounted } from 'vue'
 import { getWagons } from '../api.js'
 import AppLogo from '../components/AppLogo.vue'
@@ -70,7 +70,7 @@ onMounted(charger)
             class="grid grid-cols-[auto_1fr_auto] items-baseline gap-4 px-4 py-3 hover:bg-noir"
           >
             <span class="text-ambre">{{ wagon.debut }} – {{ wagon.fin }}</span>
-            <span class="truncate font-sans">{{ wagon.titre }}</span>
+            <span class="truncate font-sans">{{ traduit(wagon.titre, wagon.titre_en) }}</span>
             <span class="text-xs text-ambre uppercase">{{ wagon.periode === 'futur' ? t('Imaginé', 'Imagined') : t('Réel', 'Real') }}</span>
           </RouterLink>
         </li>

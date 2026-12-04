@@ -149,7 +149,7 @@ const score = (n) => String(n).padStart(6, '0')
       <footer class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 border-t border-creme/15 px-4 py-2 text-[11px] text-creme/70">
         <span>{{ t('Composte les billets. Le Wi-Fi patche les bugs : renvoie-les au serveur.', 'Punch every ticket. Wi-Fi patches the bugs: send them back to the server.') }}</span>
         <span v-for="bug in BUGS" :key="bug.code" class="flex items-center gap-1">
-          <span class="inline-block size-2.5" :style="{ background: bug.b }" aria-hidden="true" />{{ bug.code }} {{ bug.nom }}
+          <span class="inline-block size-2.5" :style="{ background: bug.b }" aria-hidden="true" />{{ bug.code }} {{ t(bug.nom, bug.nom_en) }}
         </span>
         <span class="hidden sm:inline">{{ t('Flèches / ZQSD · P pause · M son · Échap fermer', 'Arrows / WASD · P pause · M sound · Esc close') }}</span>
       </footer>

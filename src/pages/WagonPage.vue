@@ -1,5 +1,5 @@
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted, watch, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getWagon, getWagons, getObjet } from '../api.js'
 import { prechargerWagon } from '../modeles.js'
@@ -9,7 +9,7 @@ import ListeObjets from '../components/ListeObjets.vue'
 import BilletExposition from '../components/BilletExposition.vue'
 import CroixDirection from '../components/CroixDirection.vue'
 import HudConducteur from '../components/HudConducteur.vue'
-import { t, langue, sombre, estSousMarin } from '../voyage.js'
+import { t, traduit, langue, sombre, estSousMarin } from '../voyage.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -94,11 +94,11 @@ watch(cible, (c) => {
       try {
         const fiche = await getObjet(objet.id)
         if (cible.value?.type !== 'objet' || cible.value.id !== c.id) return
-        const resume = fiche.description?.trim() || t('Une découverte fascinante de cette époque.', 'A fascinating discovery from this era.')
+        const resume = traduit(fiche.description, fiche.description_en)?.trim() || t('Une découverte fascinante de cette époque.', 'A fascinating discovery from this era.')
         const court = resume.length > 230 ? `${resume.slice(0, 227).trimEnd()}…` : resume
-        message(`${fiche.nom} · ${fiche.annee}\n${court}`)
+        message(`${traduit(fiche.nom, fiche.nom_en)} · ${fiche.annee}\n${court}`)
       } catch {
-        message(`${objet.nom} · ${objet.annee}\n${t('Une belle étape de notre histoire !', 'A fine milestone in our history!')}`)
+        message(`${traduit(objet.nom, objet.nom_en)} · ${objet.annee}\n${t('Une belle étape de notre histoire !', 'A fine milestone in our history!')}`)
       }
       dernierObjetAnnonce = objet.id
     }
@@ -127,7 +127,6 @@ async function ouvrirWagon(id) {
     messageMascotte.value = modeMascotte.value === 'bavard' ? bienvenue() : ''
     wagons.value = liste
     wagon.value = w
-    document.title = `Wagon ${w.debut}-${w.fin} · Musée-Train 2046`
   } catch (e) {
     console.error(e)
     erreur.value = t(
@@ -139,6 +138,11 @@ async function ouvrirWagon(id) {
   if (avec3D) prechargerVoisins() // sans 3D, inutile de télécharger les modèles
   resetInactivite()
 }
+
+// Titre de l'onglet : les dates du wagon, dans la langue du moment
+watchEffect(() => {
+  if (wagon.value) document.title = `Wagon ${wagon.value.debut}-${wagon.value.fin} · ${t('Musée-Train 2046', 'Museum Train 2046')}`
+})
 
 watch(
   () => route.params.id,
@@ -218,7 +222,10 @@ const etiquette = computed(() => {
   const c = cible.value
   if (!c) return ''
   if (!c.proche) return t('Approchez-vous', 'Come closer')
-  if (c.type === 'objet') return wagon.value.objets.find((o) => o.id === c.id)?.nom
+  if (c.type === 'objet') {
+    const objet = wagon.value.objets.find((o) => o.id === c.id)
+    return objet && traduit(objet.nom, objet.nom_en)
+  }
   const voisin = c.id === 'suivant' ? suivant.value : precedent.value
   return voisin ? `Wagon ${voisin.debut} – ${voisin.fin}` : t('Descendre en gare', 'Get off at the station')
 })

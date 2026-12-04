@@ -1,5 +1,5 @@
 <script setup>
-import { t } from '../voyage.js'
+import { t, traduit } from '../voyage.js'
 import { ref, onMounted } from 'vue'
 import { getObjet } from '../api.js'
 
@@ -44,7 +44,7 @@ onMounted(async () => {
     <p v-else-if="!objet" role="status" class="mt-4 font-mono text-sm">{{ t('Chargement…', 'Loading…') }}</p>
 
     <template v-else>
-      <h2 class="mt-2 font-titre text-4xl leading-none font-extrabold uppercase sm:text-5xl">{{ objet.nom }}</h2>
+      <h2 class="mt-2 font-titre text-4xl leading-none font-extrabold uppercase sm:text-5xl">{{ traduit(objet.nom, objet.nom_en) }}</h2>
 
       <p class="mt-4 flex gap-2 font-mono text-xs uppercase">
         <span class="bg-accent px-2 py-1 text-papier">{{ objet.annee }}</span>
@@ -55,7 +55,7 @@ onMounted(async () => {
       <figure v-if="objet.image && !imageCassee" class="mt-5">
         <img
           :src="objet.image.url"
-          :alt="objet.nom"
+          :alt="traduit(objet.nom, objet.nom_en)"
           class="max-h-64 w-full border border-encre bg-fond object-contain"
           @error="imageCassee = true"
         />
@@ -73,13 +73,13 @@ onMounted(async () => {
         </figcaption>
       </figure>
 
-      <p class="mt-5 leading-relaxed">{{ objet.description }}</p>
+      <p class="mt-5 leading-relaxed">{{ traduit(objet.description, objet.description_en) }}</p>
 
       <h3 class="mt-6 border-t-2 border-encre pt-3 font-mono text-xs tracking-widest uppercase">Sources</h3>
       <ul v-if="objet.sources.length" class="mt-2 space-y-1">
         <li v-for="source in objet.sources" :key="source.url">
           <a :href="source.url" target="_blank" rel="noopener noreferrer" class="text-accent underline underline-offset-2">
-            {{ source.title || source.url }}<span class="sr-only"> {{ t('(nouvel onglet)', '(new tab)') }}</span>
+            {{ traduit(source.title, source.title_en) || source.url }}<span class="sr-only"> {{ t('(nouvel onglet)', '(new tab)') }}</span>
           </a>
         </li>
       </ul>

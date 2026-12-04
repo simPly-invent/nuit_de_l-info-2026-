@@ -88,6 +88,8 @@ values (
 
 **Pour visiter le train en entier** (8 wagons, de 2006 à 2046) : lancer [`supabase/demo.sql`](supabase/demo.sql) dans le SQL Editor. Il ajoute les 4 wagons du futur et leurs inventions imaginées, et corrige deux détails de la base. On peut le relancer sans risque : rien n'est ajouté en double.
 
+**Traductions anglaises** (le site passe en anglais à la frontière, dans le tunnel) : colonnes `titre_en` (wagons), `nom_en` et `description_en` (objets), ajoutées et remplies par [`supabase/traductions.sql`](supabase/traductions.sql). Une colonne vide = le français s'affiche. Pour un nouvel objet, remplir aussi ses colonnes `_en`. Le `nom` français reste obligatoire : le site s'en sert pour choisir le modèle 3D de l'objet.
+
 ---
 
 ## 2. Sécurité : lecture seule pour tout le monde (RLS)

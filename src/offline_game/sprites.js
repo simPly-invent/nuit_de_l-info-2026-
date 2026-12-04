@@ -256,10 +256,10 @@ const VAPEUR = [
 
 // --- Les couleurs de chaque bug (b = corps, B = ombre) ---
 export const BUGS = [
-  { code: '500', nom: 'Erreur interne', b: '#e0603f', B: '#b8432a' }, // fonce droit sur toi
-  { code: '503', nom: 'Indisponible', b: '#ff9f43', B: '#c46a18' }, // te coupe la route
-  { code: '408', nom: 'Délai dépassé', b: '#5ad1ff', B: '#2a7fd4' }, // prend le 500 à revers
-  { code: '404', nom: 'Introuvable', b: '#c77dff', B: '#7d3fb5' }, // se perd quand il approche
+  { code: '500', nom: 'Erreur interne', nom_en: 'Internal error', b: '#e0603f', B: '#b8432a' }, // fonce droit sur toi
+  { code: '503', nom: 'Indisponible', nom_en: 'Unavailable', b: '#ff9f43', B: '#c46a18' }, // te coupe la route
+  { code: '408', nom: 'Délai dépassé', nom_en: 'Timeout', b: '#5ad1ff', B: '#2a7fd4' }, // prend le 500 à revers
+  { code: '404', nom: 'Introuvable', nom_en: 'Not found', b: '#c77dff', B: '#7d3fb5' }, // se perd quand il approche
 ]
 
 // Toutes les grilles à mettre dans l'atlas : nom → { grille, couleurs propres éventuelles }

@@ -21,6 +21,11 @@ export function t(fr, en) {
   return langue.value === 'en' ? en : fr
 }
 
+/** Un texte de la base dans la langue du moment : traduit(objet.nom, objet.nom_en). Sans anglais, le français. */
+export function traduit(fr, en) {
+  return langue.value === 'en' && en ? en : fr
+}
+
 watch(langue, (l) => (document.documentElement.lang = l))
 
 let finBascule

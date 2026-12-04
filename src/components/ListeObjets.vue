@@ -1,5 +1,5 @@
 <script setup>
-import { t } from '../voyage.js'
+import { t, traduit } from '../voyage.js'
 import { ref, onMounted } from 'vue'
 
 // Équivalent clavier de la scène 3D : les objets du wagon et les portes
@@ -34,7 +34,7 @@ onMounted(() => dialogue.value.showModal())
           class="flex w-full items-baseline justify-between gap-4 py-3 text-left hover:bg-fond"
           @click="emit('choisir', objet.id)"
         >
-          <span class="font-semibold">{{ objet.nom }}</span>
+          <span class="font-semibold">{{ traduit(objet.nom, objet.nom_en) }}</span>
           <span class="font-mono text-sm text-accent">{{ objet.annee }}</span>
         </button>
       </li>

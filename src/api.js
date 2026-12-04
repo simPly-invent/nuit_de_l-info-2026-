@@ -10,20 +10,21 @@ const USE_MOCK = false
 // Le même conducteur (modèle Blender) dans tous les wagons
 const CHEMIN_CONDUCTEUR = 'conducteur.glb'
 
-/** [{ id, debut, fin, titre, periode }], dans l'ordre du train */
+/** [{ id, debut, fin, titre, titre_en, periode }], dans l'ordre du train (titre_en : traduction, peut manquer) */
 export function getWagons() {
   return enMemoire('wagons', async () => {
     let reponse
     if (USE_MOCK) {
       reponse = await mock.selectWagons()
     } else {
-      reponse = await lireSupabase().from('wagons').select('id, debut, fin, titre, periode, ordre').order('ordre')
+      // « * » : prend aussi les traductions (titre_en) quand elles existent en base (supabase/traductions.sql)
+      reponse = await lireSupabase().from('wagons').select('*').order('ordre')
     }
     return verifier(reponse).map(convertirWagon)
   })
 }
 
-/** { id, debut, fin, titre, periode, modele, conducteur, objets: [{ id, nom, annee, modele, position }] } */
+/** { id, debut, fin, titre, titre_en, periode, modele, conducteur, objets: [{ id, nom, nom_en, annee, modele, position }] } */
 export function getWagon(id) {
   return enMemoire(`wagon-${id}`, async () => {
     let reponse
@@ -32,7 +33,7 @@ export function getWagon(id) {
     } else {
       reponse = await lireSupabase()
         .from('wagons')
-        .select('id, debut, fin, titre, periode, modele_path, objets(id, nom, annee, modele_path, position_x, position_y, position_z)')
+        .select('*, objets(*)') // « * » : avec les traductions (titre_en, nom_en) quand elles existent
         .eq('id', id)
         .order('annee', { referencedTable: 'objets' })
         .single() // erreur si le wagon n'existe pas
@@ -47,7 +48,7 @@ export function getWagon(id) {
   })
 }
 
-/** { id, nom, annee, periode, description, image: { url, credit, page } ou null, sources: [{ title, url }] } */
+/** { id, nom, nom_en, annee, periode, description, description_en, image: { url, credit, page } ou null, sources: [{ title, url }] } */
 export async function getObjet(id) {
   let reponse
   if (USE_MOCK) {
@@ -55,30 +56,33 @@ export async function getObjet(id) {
   } else {
     // "*" et pas la liste des colonnes : tant que les colonnes image n'existent pas
     // en base (objets_images.sql pas encore lancé), le billet marche quand même, sans image
-    reponse = await lireSupabase().from('objets').select('*, sources(title, url)').eq('id', id).single()
+    reponse = await lireSupabase().from('objets').select('*, sources(*)').eq('id', id).single()
   }
   const ligne = verifier(reponse)
   return {
     id: ligne.id,
     nom: ligne.nom,
+    nom_en: ligne.nom_en,
     annee: ligne.annee,
     periode: ligne.periode,
     description: ligne.description,
+    description_en: ligne.description_en,
     image: convertirImage(ligne),
-    sources: (ligne.sources || []).map((source) => ({ title: source.title, url: source.url })),
+    sources: (ligne.sources || []).map((source) => ({ title: source.title, title_en: source.title_en, url: source.url })),
   }
 }
 
 // --- Conversions : colonnes Supabase → format des composants ---
 
 function convertirWagon(ligne) {
-  return { id: ligne.id, debut: ligne.debut, fin: ligne.fin, titre: ligne.titre, periode: ligne.periode }
+  return { id: ligne.id, debut: ligne.debut, fin: ligne.fin, titre: ligne.titre, titre_en: ligne.titre_en, periode: ligne.periode }
 }
 
 function convertirObjetExpose(ligne) {
   return {
     id: ligne.id,
-    nom: ligne.nom,
+    nom: ligne.nom, // en français : sert aussi à choisir son modèle 3D (innovations3d.js)
+    nom_en: ligne.nom_en,
     annee: ligne.annee,
     modele: urlModele(ligne.modele_path),
     // null si la base ne donne pas de place à l'objet : placerObjets lui en trouve une
