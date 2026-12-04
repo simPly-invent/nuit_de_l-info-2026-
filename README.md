@@ -3,7 +3,6 @@
 Projet de la Nuit de l'Info 2026 : **« Le musée des réussites de l'Humanité 2006-2046 »**.
 
 - **Site en ligne :** https://simply-invent.github.io/nuit_de_l-info-2026-/
-- **Dépôt GitHub :** https://github.com/simPly-invent/nuit_de_l-info-2026-
 
 ## Le projet en bref
 
