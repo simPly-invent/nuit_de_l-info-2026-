@@ -34,8 +34,19 @@ const INTERVALLE_BATTEMENT = 4000 // ms entre deux vérifications, site ouvert
 let fetchOrigine = null
 let surveillance = 0
 let battement = 0
+// Messages de diagnostic dans la console : en dev, ou en ligne après
+// localStorage.setItem('jeu-hors-ligne-debug', '1') puis rechargement de la page
+const debug = (() => {
+  try {
+    return import.meta.env.DEV || localStorage.getItem('jeu-hors-ligne-debug') === '1'
+  } catch {
+    return import.meta.env.DEV
+  }
+})()
+const journal = (...m) => debug && console.info('%c[jeu hors ligne]', 'color:#f2b33d', new Date().toLocaleTimeString(), ...m)
 
 export function ouvrirJeu(cause = 'Hors ligne') {
+  journal('ouverture du jeu :', cause)
   reseau.cause = cause
   reseau.enLigne = false
   if (reseau.jeuOuvert) return
@@ -76,7 +87,8 @@ async function internetJoignable() {
     // no-cors : la réponse est opaque, mais si elle arrive, Internet marche
     await fetchOrigine(`${PING_EXTERNE}?t=${Date.now()}`, { mode: 'no-cors', cache: 'no-store', signal: delai })
     return true
-  } catch {
+  } catch (e) {
+    journal('test de connexion en échec :', e?.name, e?.message)
     return false
   }
 }
@@ -93,7 +105,9 @@ async function verifierMaintenant() {
   if (reseau.jeuOuvert || verificationEnCours) return
   verificationEnCours = true
   try {
-    if (!(await internetJoignable())) ouvrirJeu(causeCoupure())
+    const ok = await internetJoignable()
+    journal('vérification :', ok ? 'Internet répond' : 'Internet ne répond pas', `(navigator.onLine = ${navigator.onLine})`)
+    if (!ok) ouvrirJeu(causeCoupure())
   } finally {
     verificationEnCours = false
   }
@@ -103,7 +117,8 @@ async function verifierMaintenant() {
 function demarrerBattement() {
   clearInterval(battement)
   battement = setInterval(() => {
-    if (!document.hidden) verifierMaintenant()
+    if (document.hidden) journal('onglet caché : pas de vérification')
+    else verifierMaintenant()
   }, INTERVALLE_BATTEMENT)
 }
 
@@ -143,7 +158,9 @@ export function installerSurveillanceReseau() {
     return reponse
   }
 
+  journal('surveillance installée, test :', URL_BASE ? 'santé Supabase' : PING_EXTERNE)
   window.addEventListener('offline', () => {
+    journal('événement offline reçu')
     reseau.enLigne = false
     ouvrirJeu('Hors ligne')
   })
@@ -152,7 +169,10 @@ export function installerSurveillanceReseau() {
   })
 
   // Wi-Fi coupé / changé : Chrome et Edge le signalent ici, on vérifie aussitôt
-  navigator.connection?.addEventListener?.('change', () => verifierMaintenant())
+  navigator.connection?.addEventListener?.('change', () => {
+    journal('changement de réseau signalé par le navigateur')
+    verifierMaintenant()
+  })
   document.addEventListener('visibilitychange', () => !document.hidden && verifierMaintenant())
   demarrerBattement()
 
