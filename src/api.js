@@ -94,7 +94,7 @@ function convertirImage(ligne) {
 // Chemin dans le bucket "modeles" → adresse publique du .glb (null = forme de secours)
 function urlModele(chemin) {
   if (!chemin) return null
-  if (USE_MOCK) return `/modeles/${chemin}` // en mock, le dossier public/modeles/ joue le rôle du bucket
+  if (USE_MOCK) return `${import.meta.env.BASE_URL}modeles/${chemin}` // en mock, le dossier public/modeles/ joue le rôle du bucket
   return lireSupabase().storage.from('modeles').getPublicUrl(chemin).data.publicUrl
 }
 

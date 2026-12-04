@@ -65,3 +65,13 @@ Le SQL des tables, la sécurité, le bucket `modeles` et les règles des modèle
 3. **Deploy**. Chaque `git push` redéploie ensuite le site.
 
 `vercel.json` permet de recharger directement une adresse comme `/wagon/3`.
+
+## Déployer sur GitHub Pages
+
+Le workflow `.github/workflows/pages.yml` construit et publie le site à chaque `git push` sur `main`.
+
+1. Sur GitHub : **Settings → Pages → Source : GitHub Actions**.
+2. **Settings → Secrets and variables → Actions → New repository secret** : ajouter `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. Pousser sur `main` (ou lancer le workflow à la main dans l'onglet **Actions**).
+
+Le site est alors en ligne sur `https://simply-invent.github.io/nuit_de_l-info-2026-/`. Une copie de `index.html` en `404.html` permet de recharger directement une adresse comme `/wagon/3`.
