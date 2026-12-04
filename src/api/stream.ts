@@ -11,7 +11,7 @@
 // sinon EventSource se reconnecte automatiquement et relance le stream.
 
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { getPageBlocks, getPageBySlug } from './content'
+import { getPageBlocks, getPageBySlug } from '../backend/db'
 
 /** Pause entre deux blocs (ms) pour un affichage progressif. 0 = tout d'un coup. */
 const BLOCK_DELAY_MS = Number(process.env.STREAM_BLOCK_DELAY_MS ?? 0)

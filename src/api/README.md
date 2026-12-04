@@ -17,7 +17,6 @@ npm run typecheck  # vérification TypeScript
 | `app.ts` | toutes les routes, CORS, gestion des erreurs |
 | `auth.ts` | login / register / logout / session (cookies httpOnly), `requireUser` |
 | `stream.ts` | stream SSE d'une page |
-| `content.ts` | lecture pages + blocs + assets (**temporaire**, à remplacer par `backend/db/pages.ts` et `blocks.ts`) |
 | `http.ts` | utilitaires (JSON, cookies, réponses) |
 | `test/` | page HTML de test — jetable |
 
@@ -30,6 +29,7 @@ npm run typecheck  # vérification TypeScript
 | `API_HOST` | `127.0.0.1` | `0.0.0.0` pour exposer sur le réseau |
 | `FRONTEND_ORIGIN` | — | origine(s) du front autorisées en CORS, ex. `http://localhost:5173` |
 | `STREAM_BLOCK_DELAY_MS` | `0` | pause entre deux blocs du stream |
+| `STREAM_REQUIRE_AUTH` | `false` | `true` = stream réservé aux connectés (401 sinon) |
 | `NODE_ENV=production` | — | cookies `Secure` (HTTPS obligatoire) |
 
 ## Routes
@@ -90,4 +90,6 @@ es.onerror = () => es.close()
 Pour les autres appels, envoyer les cookies : `fetch(url, { credentials: 'include' })`.
 `withCredentials` / `credentials` ne servent que si le front est sur une autre origine (alors renseigner `FRONTEND_ORIGIN`).
 
-Le stream est public. Pour le réserver aux connectés : ajouter `await requireUser(req)` dans `app.ts` avant `streamPage`.
+Le stream est public par défaut. `STREAM_REQUIRE_AUTH=true` le réserve aux connectés.
+
+Données de démo : `npm run db:seed` (pages `demo-bienvenue` et `demo-guide`).

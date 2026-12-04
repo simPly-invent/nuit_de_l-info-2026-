@@ -7,7 +7,9 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "api": "tsx src/api/server.ts",
     "api:test": "tsx src/api/test/server.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:seed": "tsx src/backend/db/seed.ts",
+    "db:test": "tsx src/backend/db/test.ts"
   },
   "repository": {
     "type": "git",

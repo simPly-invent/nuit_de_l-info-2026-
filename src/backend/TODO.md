@@ -6,10 +6,11 @@ Flux cible : `backend → api (stream SSE) → frontend (affichage)`
 
 ## Commun (à décider ensemble en premier)
 
-- [ ] Choisir la stack backend (langage, framework)
-- [ ] Initialiser le projet (`package.json` / `requirements.txt`, lint, `.gitignore`)
-- [ ] Fixer le format des messages streamés : `{ "type": "text" | "image" | "section" | "end", "data": ... }`
-- [ ] Définir le schéma de données d'une « page » (blocs, ordre, assets liés)
+- [x] Choisir la stack backend → **TypeScript + Node (`tsx`)**, `node:http` sans framework, `@supabase/supabase-js`
+- [x] Initialiser le projet (`package.json`, `tsconfig.json`, `.gitignore`, scripts `npm run api` / `api:test` / `typecheck`)
+- [ ] Ajouter un linter (ESLint / Prettier) — optionnel
+- [x] Fixer le format des messages streamés : `{ "type": "page" | "text" | "image" | "section" | "end" | "error", "data": ... }` (détail dans `src/api/README.md`)
+- [x] Définir le schéma de données d'une « page » → tables `pages`, `blocks` (ordre = `position`, contenu = `content` jsonb), `media_assets` (liée par `block_id`)
 
 ### Hébergement : **Supabase** ✅ (choisi)
 
@@ -18,65 +19,80 @@ Supabase fournit tout (offre gratuite, quotas à surveiller) :
 - **Storage** : Supabase Storage → fichiers (assets Wagon, images)
 - **Auth** : Supabase Auth → login
 
-- [ ] Créer le projet Supabase et inviter l'autre membre
-- [ ] Mettre `SUPABASE_URL` et les clés dans un `.env` (jamais commité) + un `.env.example`
-- [ ] ⚠️ La clé `service_role` reste côté backend uniquement, jamais dans le front
-- [ ] Activer les Row Level Security (RLS) sur les tables
+- [x] Créer le projet Supabase
+- [ ] Inviter l'autre membre sur le projet Supabase
+- [x] Mettre `SUPABASE_URL` et les clés dans un `.env` (jamais commité) + un `.env.example`
+- [x] ⚠️ La clé `service_role` reste côté backend uniquement, jamais dans le front
+- [x] Activer le RLS sur `profiles` (lecture publique, modification de son propre profil)
+- [x] Vérifier le RLS sur `pages`, `blocks`, `media_assets` → la clé anon n'a déjà aucun accès (vérifié)
+- [ ] Exécuter `src/backend/db/rls.sql` dans l'éditeur SQL Supabase (seconde barrière : RLS sans policy)
 
 ---
 
 ## mobenais — DB, streaming et login
 
+> Répartition actuelle : **l'API (`src/api/`) est faite par mobenais**, les fichiers TS de `src/backend/db/` par le collègue.
+
 ### `db/`
-- [ ] Mettre en place la base de données (Supabase)
-- [ ] Créer le schéma : utilisateurs, pages, blocs de contenu
-- [ ] Écrire les fonctions d'accès (lecture d'une page, de ses blocs)
-- [ ] Ajouter un jeu de données de test (seed)
+- [x] Mettre en place la base de données (Supabase) + client partagé `db/client.ts`
+- [x] Créer le schéma : `profiles` (liée à `auth.users`), `pages`, `blocks`, `media_assets`
+- [x] Fonctions d'accès utilisateurs : `db/users.ts` (get / create / update / delete profil, pseudo pris…)
+- [x] Fonctions d'accès pages et blocs : `db/pages.ts` (`listPages`, `getPageBySlug`, `getPageById`), `db/blocks.ts` (`getPageBlocks` avec l'image)
+- [x] `db/types.ts` : `Page`, `Block`, `BlockContent`, `Asset`, `BlockWithAsset`
+- [x] `db/index.ts` : réexporte tout — l'API importe depuis `src/backend/db`
+- [x] Jeu de données de test : `npm run db:seed` (2 pages de démo, 11 blocs, 2 images) / `-- --clean` pour les retirer
+- [x] `db/test.ts` réécrit : `npm run db:test` (connexion, tables, fonctions)
 
 ### Streaming (lien avec `src/api`)
-- [ ] Endpoint SSE : `GET /pages/:id/stream`
-- [ ] Envoyer les blocs d'une page un par un, puis un message `end`
-- [ ] Gérer les erreurs et la déconnexion du client
-- [ ] Tester avec `curl -N` ou une page HTML minimale avec `EventSource`
+- [x] Endpoint SSE : `GET /pages/:slug/stream` (par slug plutôt que par id)
+- [x] Envoyer les infos de la page, puis les blocs un par un (avec leur image), puis un message `end`
+- [x] Gérer les erreurs (`error` 404 / 500 dans le flux) et la déconnexion du client
+- [x] Tester avec `curl -N` et la page de test (`npm run api:test` → http://localhost:3001)
+- [x] Routes annexes : `GET /pages`, `GET /pages/:slug`, `GET /health`, CORS (`FRONTEND_ORIGIN`)
 
 ### Login / authentification
-- [ ] Utiliser Supabase Auth (email + mot de passe ; hash géré par Supabase)
-- [ ] Stocker la session côté backend dans un cookie httpOnly (compatible avec EventSource)
-- [ ] Endpoint `POST /auth/register` : création de compte via Supabase Auth
-- [ ] Endpoint `POST /auth/login` : vérification des identifiants, création de la session/du token
-- [ ] Endpoint `POST /auth/logout`
-- [ ] Endpoint `GET /auth/me` : renvoie l'utilisateur connecté
-- [ ] Middleware qui protège les routes (dont `/pages/:id/stream` si besoin)
-- [ ] Contenu de la page de login fourni par l'API (le front ne fait qu'afficher le formulaire et envoyer les champs)
+- [x] Utiliser Supabase Auth (email + mot de passe ; hash géré par Supabase)
+- [x] Session dans des cookies httpOnly (access + refresh token, renouvellement automatique)
+- [x] Endpoint `POST /auth/register` : compte Supabase Auth + profil (annulé si le profil échoue)
+- [x] Endpoint `POST /auth/login`
+- [x] Endpoint `POST /auth/logout` (révoque la session côté Supabase)
+- [x] Endpoint `GET /auth/me`
+- [x] Middleware `requireUser` / `requireOwnerOrAdmin` (utilisé sur PATCH / DELETE des profils)
+- [x] Contenu des formulaires fourni par l'API : `GET /auth/form/login`, `GET /auth/form/register`
+- [ ] Décider : email de confirmation à l'inscription ? (désactivé pour l'instant)
+- [x] Stream réservé aux connectés : option `STREAM_REQUIRE_AUTH=true` dans le `.env` (public par défaut)
+- [ ] Décider : public ou connectés uniquement ?
 
 ---
 
 ## mobenhab — Storage et ingestion (contenu + visuels)
 
 ### `storage/`
-- [ ] Mettre en place le stockage des fichiers (Supabase)
+- [ ] Mettre en place le stockage des fichiers (Supabase) — `storage/bucket.ts`
 - [ ] Gérer l'upload et la lecture des assets (Wagon)
-- [ ] Servir les assets par URL pour que le front puisse les afficher
+- [ ] Servir les assets par URL pour que le front puisse les afficher (`media_assets.public_url`)
 
 ### `ingestion/`
-- [ ] Lister les sources autorisées (open source, licences compatibles)
-- [ ] Écrire un script de récupération du contenu des sources
-- [ ] Transformer le contenu en pages/blocs et l'insérer en DB
-- [ ] Gérer la mise à jour (ne pas tout réimporter à chaque fois)
+- [ ] Lister les sources autorisées (open source, licences compatibles) — `ingestion/sources.ts`
+- [ ] Écrire un script de récupération du contenu des sources — `ingestion/run.ts`
+- [ ] Transformer le contenu en pages/blocs et l'insérer en DB — `ingestion/parser.ts`
+- [ ] Gérer la mise à jour (ne pas tout réimporter : `pages.content_hash`)
 
 ### Ingestion des données visuelles (images, assets Wagon)
 - [ ] Récupérer les images/visuels des sources (vérifier la licence de chaque visuel)
 - [ ] Valider le format et la taille (png, jpg, webp, svg…) et rejeter le reste
-- [ ] Optimiser : redimensionner, compresser, générer des miniatures
-- [ ] Stocker le fichier dans `storage/` et enregistrer ses métadonnées en DB (URL, dimensions, source, licence, texte alternatif)
-- [ ] Éviter les doublons (hash du fichier)
-- [ ] Rattacher chaque visuel à son bloc `image` dans la page
+- [ ] Optimiser : redimensionner, compresser, générer des miniatures — `storage/imageProcessor.ts` (`sharp`)
+- [ ] Stocker le fichier dans le storage et enregistrer ses métadonnées dans `media_assets` (URL, dimensions, source, licence, alt)
+- [ ] Éviter les doublons (`media_assets.file_hash`)
+- [ ] Rattacher chaque visuel à son bloc `image` (`media_assets.block_id`)
 
 ---
 
 ## Points de synchro entre vous deux
-- [ ] mobenais ↔ mobenhab : format des blocs insérés en DB par l'ingestion
-- [ ] Structure de la table des assets (id, URL, dimensions, source, licence, alt, hash)
-- [ ] Lien entre un bloc `image` et l'URL de l'asset dans le storage
-- [ ] Le stream vérifie-t-il que l'utilisateur est connecté ? (EventSource envoie les cookies, pas les headers → privilégier le cookie)
+- [x] Forme du `content` (jsonb) proposée : `section` → `{ title, level? }`, `text` → `{ text }`, `image` → `{ caption? }` (`BlockContent` dans `db/types.ts`, détail dans `db/README.md`)
+- [ ] mobenhab valide cette forme pour l'ingestion
+- [x] Structure de la table des assets → `media_assets` (id, file_hash, storage_path, public_url, mime_type, width, height, source_url, license, alt_text, block_id)
+- [x] Lien entre un bloc `image` et son asset → `media_assets.block_id`, l'API joint l'asset au bloc dans le stream
+- [x] Le stream et l'auth passent par cookie (EventSource envoie les cookies, pas les headers)
+- [ ] Hébergement : servir front et API sous le même domaine (sinon les cookies de session ne passent pas)
 - [ ] Test de bout en bout : source importée → page streamée → affichage dans le front
