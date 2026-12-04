@@ -46,6 +46,16 @@ Pour travailler sans base, passer `USE_MOCK` à `true` dans `src/api.js` : le si
 - `/connexion` **Connexion / inscription** : le formulaire (titre, champs, bouton, liens) est fourni par l'API du back, la page l'affiche et lui envoie les champs. Lien « Se connecter » sur la Gare.
   Il faut lancer l'API à côté (`npm run api`, voir `src/api/README.md`) et remplir dans `.env` : `VITE_API_URL` (adresse de l'API, ex. `http://localhost:3000`), `FRONTEND_ORIGIN` (ex. `http://localhost:5173`) et `SUPABASE_ANON_KEY`.
 
+## Jeu hors ligne (`src/offline_game/`)
+
+Quand le réseau lâche (hors ligne, base injoignable, erreur HTTP 5xx), un jeu s'ouvre instantanément par-dessus le site : **Hors ligne express**, une locomotive qui composte des billets en fuyant des bugs HTTP (500, 503, 408, 404). Tout est dans le code (sprites en pixel art, sons synthétisés) : rien à télécharger au moment de la coupure.
+
+- **Détection :** toutes les 4 s (onglet visible), et aussitôt que le Wi-Fi change, le site vérifie qu'Internet répond : route de santé de Supabase, ou à défaut `https://www.gstatic.com/generate_204` (modifiable avec `VITE_PING_URL` dans `.env`). En local, `localhost` répond même Wi-Fi coupé : c'est pour ça qu'on teste un serveur extérieur.
+- **Tester :** ajouter `?jeu` à l'adresse, ou taper `lancerJeuHorsLigne()` dans la console. Ou couper le réseau (DevTools → Network → Offline).
+- **Commandes :** flèches / ZQSD / WASD, P pause, M son, Échap fermer ; glisser le doigt sur mobile ; manette acceptée.
+- **Sans réseau dès l'ouverture :** en production, un service worker (`public/sw.js`) garde une copie du site ; rechargé hors ligne, le site s'ouvre et lance le jeu.
+- **Assets depuis la base :** les fichiers du bucket Supabase `jeu` (public) sont préchargés dans le cache du navigateur au démarrage. Une planche `sprites.png` + son découpage `sprites.json` (`{ "loco-1": { "x": 0, "y": 0, "w": 16, "h": 16 } }`, noms dans `sprites.js`) remplace les sprites d'origine.
+
 ## Brancher Supabase
 
 1. Copier `.env.example` en `.env` et remplir `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY`.
