@@ -140,7 +140,7 @@ Le front construit cette adresse lui-même à partir de `modele_path`. Il suffit
   - Porte du fond (→ wagon suivant) centrée en x = 10, porte arrière (→ wagon précédent) centrée en x = -10. Elles font environ 1,1 m de large et 2,2 m de haut.
   - Le visiteur entre près de la porte arrière, les yeux à 1,6 m, et regarde vers +X. Il reste dans x ∈ [-9.4, 9.4], z ∈ [-2.1, 2.1].
 - **Objets** : origine à la base de l'objet (là où il touche le sol ou son socle), à l'échelle réelle. L'objet est posé exactement à sa `position`.
-- **Conducteur** : un seul fichier, **`conducteur.glb` à la racine du bucket**. Il apparaît dans chaque wagon, près de l'entrée (x = -6, z = 1.8), tourné vers le visiteur. Son origine doit être entre les pieds, il doit faire environ 1,8 m et regarder vers l'avant du modèle (« -Y Forward » dans Blender, qui devient +Z en glTF).
+- **Conducteur** : un seul fichier, **`conducteur.glb` à la racine du bucket**. Il n'est pas dans le wagon : son buste s'affiche dans le HUD, en bas à gauche de l'écran. Origine entre les pieds, environ 2 m, il regarde vers l'avant (« -Y Forward » dans Blender, qui devient +Z en glTF). Les animations (`ConducteurAnime.vue`) utilisent les noms des morceaux du modèle (`TrainDriver`, `Head`, `Eye…`, `Moustache…`, `Cap…`, `Arm_-1`, `Hand_-1`…) : les garder si le modèle change.
 - Pour tester un modèle sans Supabase, mettez le fichier dans `public/modeles/` du front, au même chemin que dans le bucket (`public/modeles/conducteur.glb`, `public/modeles/wagon-1/lhc.glb`…) : en mode mock, le front le lit là.
 - Fichiers légers si possible (moins de 5 Mo chacun).
 

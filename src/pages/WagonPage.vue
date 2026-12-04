@@ -110,7 +110,7 @@ onMounted(async () => {
     return
   }
   if (modeMascotte.value !== 'bavard') messageMascotte.value = ''
-  prechargerSuivant()
+  if (avec3D) prechargerSuivant() // sans 3D, inutile de télécharger les modèles
   resetInactivite()
   window.addEventListener('keydown', entreeClavier)
   window.addEventListener('pointermove', resetInactivite)
@@ -122,7 +122,6 @@ onUnmounted(() => {
   window.removeEventListener('keydown', entreeClavier)
   window.removeEventListener('pointermove', resetInactivite)
   clearTimeout(timerSurvol); clearTimeout(timerInactivite); clearInterval(timerBavard)
-  if (avec3D) prechargerSuivant() // sans 3D, inutile de télécharger les modèles
 })
 
 // Pendant la visite, on prépare le wagon suivant : en passant la porte, il s'ouvre sans attente
@@ -210,7 +209,7 @@ function cliquer(c) {
       </div>
 
       <BarreWagon :wagon="wagon" :numero="place + 1" :total="wagons.length" @liste="ouvrirListe" />
-      <HudConducteur :message="messageMascotte" :mode="modeMascotte" :conducteur="wagon.conducteur" @mode="definirMode" />
+      <HudConducteur :message="messageMascotte" :mode="modeMascotte" :conducteur="wagon.conducteur" :avec3d="avec3D" @mode="definirMode" />
 
       <!-- Viseur (décoratif : au clavier, on passe par la liste des objets) -->
       <div v-if="actif" aria-hidden="true" class="pointer-events-none absolute inset-0 grid place-items-center">

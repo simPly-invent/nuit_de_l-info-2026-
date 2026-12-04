@@ -42,7 +42,7 @@ Pour travailler sans base, passer `USE_MOCK` à `true` dans `src/api.js` : le si
   - **Changer de wagon :** s'approcher d'une porte puis cliquer ou la toucher. La porte du fond mène au wagon suivant, la porte arrière au précédent.
   - **Au clavier, sans la 3D :** le bouton « Liste des objets » donne accès aux mêmes billets et aux wagons voisins.
   - **Si la 3D n'est pas disponible** (WebGL bloqué par le navigateur ou la carte graphique) : un message remplace la scène et propose la liste des objets.
-  - **Le conducteur**, en 3D, accueille le visiteur près de l'entrée de chaque wagon.
+  - **Le chef de bord**, en bas à gauche (`HudConducteur.vue`) : son buste 3D animé et ses messages (accueil, objet visé, anecdotes). Un clic sur son portrait choisit son humeur : Bavard, Discret ou Silencieux (sieste).
 
 ## Brancher Supabase
 
