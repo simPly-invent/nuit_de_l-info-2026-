@@ -19,7 +19,9 @@ Stack du front : Vue 3, Vite, Tailwind CSS v4, Vue Router, TresJS (3D), Supabase
 
 ## Lancer le projet
 
-Il faut [Node.js](https://nodejs.org) (version 22 conseillée).
+Il faut [Node.js](https://nodejs.org) **version 22** (au minimum 20.19 : avec Node 18, le site ne démarre pas). Vérifier avec `node -v`.
+Sans droits administrateur (PC de l'école…), Node 22 s'installe avec [nvm](https://github.com/nvm-sh/nvm) : `nvm install 22`.
+Testé sous macOS et sous Linux (x86_64).
 
 ```bash
 npm install     # une seule fois (front et back)
@@ -39,6 +41,7 @@ Pour travailler sans base, passer `USE_MOCK` à `true` dans `src/api.js` : le si
   - **Écran tactile :** glisser le doigt pour regarder, flèches à l'écran pour avancer, toucher un objet pour ouvrir son billet.
   - **Changer de wagon :** s'approcher d'une porte puis cliquer ou la toucher. La porte du fond mène au wagon suivant, la porte arrière au précédent.
   - **Au clavier, sans la 3D :** le bouton « Liste des objets » donne accès aux mêmes billets et aux wagons voisins.
+  - **Si la 3D n'est pas disponible** (WebGL bloqué par le navigateur ou la carte graphique) : un message remplace la scène et propose la liste des objets.
   - **Le conducteur**, en 3D, accueille le visiteur près de l'entrée de chaque wagon.
 
 ## Brancher Supabase
