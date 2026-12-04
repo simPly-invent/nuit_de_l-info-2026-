@@ -13,4 +13,10 @@ export default defineConfig({
     vue({ ...templateCompilerOptions }),
     tailwindcss(),
   ],
+  server: {
+    // Chat avec la mascotte : /rag/... → serveur Python du RAG (uv run python -m src.serveur_rag)
+    proxy: {
+      '/rag': { target: 'http://127.0.0.1:8001', rewrite: (chemin) => chemin.replace(/^\/rag/, '') },
+    },
+  },
 })

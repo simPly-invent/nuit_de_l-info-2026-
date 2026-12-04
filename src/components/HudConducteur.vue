@@ -2,6 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import { TresCanvas } from '@tresjs/core'
 import ConducteurAnime from './ConducteurAnime.vue'
+import ChatMascotte from './ChatMascotte.vue'
 import { t } from '../voyage.js'
 const props = defineProps({ message: { type: String, default: '' }, mode: { type: String, default: 'bavard' }, conducteur: { type: String, default: null }, avec3d: { type: Boolean, default: true } })
 const emit = defineEmits(['mode'])
@@ -19,6 +20,11 @@ const modes = computed(() => [
 ])
 const nomMode = computed(() => modes.value.find((m) => m.id === props.mode)?.nom)
 function choisir(mode) { emit('mode', mode); ouvert.value = false }
+
+// Chat : on pose une question au chef de bord (ChatMascotte.vue, réponses du RAG)
+const chatOuvert = ref(false)
+const conversation = ref([])
+function basculerChat() { chatOuvert.value = !chatOuvert.value; ouvert.value = false }
 </script>
 
 <template>
@@ -42,6 +48,10 @@ function choisir(mode) { emit('mode', mode); ouvert.value = false }
         <span v-if="mode === 'silencieux'" class="absolute right-1 top-1 bg-noir/70 px-1 text-xs text-creme">Zz</span>
         <span v-else-if="message" class="absolute right-1 top-1 size-2 rounded-full bg-ambre shadow-[0_0_8px_#e9b84e]" aria-hidden="true"></span>
       </button>
+      <!-- Ouvre le chat (au-dessus du chef de bord) -->
+      <button v-if="!chatOuvert" type="button" class="absolute bottom-full left-0 mb-3 flex items-center gap-2 whitespace-nowrap border-2 border-noir bg-ambre px-3 py-2 font-mono text-xs font-bold uppercase text-noir shadow-[3px_3px_0_#111] transition hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-accent focus-visible:outline-none sm:text-sm" @click="basculerChat">
+        <span aria-hidden="true">💬</span>{{ t('Poser une question', 'Ask a question') }}
+      </button>
       <div v-if="ouvert" class="absolute bottom-full left-0 mb-3 w-64 border-2 border-accent bg-papier p-2 shadow-[5px_5px_0_#111]" role="menu" :aria-label="t('Mode du conducteur', 'Driver mode')">
         <p class="px-2 pb-2 font-mono text-[10px] uppercase tracking-widest text-accent">{{ t('Choisissez son humeur', 'Pick a mood') }}</p>
         <button v-for="m in modes" :key="m.id" type="button" role="menuitemradio" :aria-checked="mode === m.id" class="mb-1 flex min-h-12 w-full items-center justify-between gap-3 border border-transparent px-3 py-2 text-left text-encre hover:border-accent hover:bg-fond focus-visible:border-accent focus-visible:outline-none" :class="mode === m.id ? 'border-accent bg-fond' : ''" @click="choisir(m.id)">
@@ -50,6 +60,7 @@ function choisir(mode) { emit('mode', mode); ouvert.value = false }
         </button>
       </div>
     </div>
-    <div v-if="message && mode !== 'silencieux'" class="min-h-[5.5rem] min-w-0 flex-1 whitespace-pre-line border-2 border-accent bg-papier/95 px-4 py-3 font-mono text-sm leading-relaxed text-encre shadow-[4px_4px_0_#111] sm:min-h-32 sm:px-6 sm:py-5 sm:text-base" role="status" aria-live="polite">{{ message }}</div>
+    <ChatMascotte v-if="chatOuvert" :messages="conversation" @fermer="chatOuvert = false" @parle="parole++" />
+    <div v-else-if="message && mode !== 'silencieux'" class="min-h-[5.5rem] min-w-0 flex-1 whitespace-pre-line border-2 border-accent bg-papier/95 px-4 py-3 font-mono text-sm leading-relaxed text-encre shadow-[4px_4px_0_#111] sm:min-h-32 sm:px-6 sm:py-5 sm:text-base" role="status" aria-live="polite">{{ message }}</div>
   </section>
 </template>
