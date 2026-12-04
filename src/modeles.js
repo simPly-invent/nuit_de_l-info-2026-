@@ -19,15 +19,36 @@ function telecharger(url) {
   return fichiers.get(url)
 }
 
-/** Le modèle prêt à afficher. Une copie neuve à chaque appel : chaque wagon a la sienne. */
-export async function chargerModele(url) {
+async function decoder(url) {
   const contenu = await telecharger(url)
   const gltf = await new GLTFLoader().parseAsync(contenu, LoaderUtils.extractUrlBase(url))
   return gltf.scene
 }
 
-/** Télécharge à l'avance tous les modèles d'un wagon, sans les afficher. Ne lance jamais d'erreur. */
-export function prechargerWagon(wagon) {
+// Décors de wagon déjà décodés à l'avance (adresse → promesse de la scène) : en passant la porte,
+// le décor du wagon voisin s'affiche sans attente. Chacun ne sert qu'une fois (une scène = un seul endroit).
+const decorsPrets = new Map()
+
+/** Le modèle prêt à afficher. Une copie neuve à chaque appel : chaque wagon a la sienne. */
+export function chargerModele(url) {
+  const pret = decorsPrets.get(url)
+  if (pret) {
+    decorsPrets.delete(url)
+    return pret
+  }
+  return decoder(url)
+}
+
+/**
+ * Télécharge à l'avance tous les modèles d'un wagon, sans les afficher. Ne lance jamais d'erreur.
+ * preparerDecor : décode aussi son décor (le plus lourd), pour un wagon voisin où l'on va peut-être entrer.
+ */
+export function prechargerWagon(wagon, { preparerDecor = false } = {}) {
+  if (preparerDecor && wagon.modele && !decorsPrets.has(wagon.modele)) {
+    const scene = decoder(wagon.modele)
+    scene.catch(() => decorsPrets.delete(wagon.modele))
+    decorsPrets.set(wagon.modele, scene)
+  }
   const urls = [wagon.modele, wagon.conducteur, ...wagon.objets.map((objet) => objet.modele)]
   return Promise.allSettled(urls.filter(Boolean).map(telecharger))
 }

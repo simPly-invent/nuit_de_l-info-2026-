@@ -12,8 +12,9 @@ defineProps({
   actif: { type: Boolean, default: false },
   tactile: { type: Boolean, default: false },
   directions: { type: Set, default: () => new Set() },
+  entree: { type: String, default: 'debut' }, // 'debut', 'arriere' ou 'fond' (voir Visiteur.vue)
 })
-const emit = defineEmits(['verrou', 'cible', 'clic', 'tunnel', 'frontiere'])
+const emit = defineEmits(['verrou', 'cible', 'clic', 'porte', 'tunnel', 'frontiere'])
 
 // Zones cliquables (invisibles) devant les portes : x = 10 → wagon suivant, x = -10 → précédent
 const PORTES = [
@@ -33,16 +34,21 @@ const PORTES = [
       :actif="actif"
       :tactile="tactile"
       :directions="directions"
+      :cle-wagon="wagon.id"
+      :entree="entree"
       @cible="emit('cible', $event)"
       @clic="emit('clic', $event)"
+      @porte="emit('porte', $event)"
     />
 
     <!-- Lumières du wagon : elles baissent dans le tunnel -->
     <EclairageWagon />
 
     <WagonDecor :url="wagon.modele" />
-    <!-- Paysage qui défile derrière les fenêtres ; dès 2027, le tunnel est en verre, sous l'eau -->
+    <!-- Paysage qui défile derrière les fenêtres ; dès 2027, le tunnel est en verre, sous l'eau.
+         La scène reste la même d'un wagon à l'autre : le paysage n'est refait qu'en passant de la terre à la mer -->
     <DecorFenetres
+      :key="wagon.debut >= 2027 ? 'sous-marin' : 'terre'"
       :sous-marin="wagon.debut >= 2027"
       @tunnel="emit('tunnel', $event)"
       @frontiere="emit('frontiere')"

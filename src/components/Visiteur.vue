@@ -8,8 +8,11 @@ const props = defineProps({
   actif: { type: Boolean, default: false }, // visite en cours (souris capturée, ou écran tactile)
   tactile: { type: Boolean, default: false },
   directions: { type: Set, default: () => new Set() }, // flèches à l'écran enfoncées (mêmes codes que le clavier)
+  cleWagon: { type: [Number, String], default: null }, // change à chaque nouveau wagon : on replace le visiteur
+  // 'debut' : on arrive (gare, liste des objets) · 'arriere' / 'fond' : on vient de traverser cette porte en marchant
+  entree: { type: String, default: 'debut' },
 })
-const emit = defineEmits(['cible', 'clic'])
+const emit = defineEmits(['cible', 'clic', 'porte']) // porte : 'suivant' ou 'precedent', quand on la touche
 
 const VITESSE = 3 // mètres par seconde
 const LIMITE_X = 9.4 // l'intérieur du wagon (voir WagonDecor.vue)
@@ -48,6 +51,43 @@ function deplacer(cam, delta) {
 
   cam.position.x = MathUtils.clamp(cam.position.x + pas.x, -LIMITE_X, LIMITE_X)
   cam.position.z = MathUtils.clamp(cam.position.z + pas.z, -LIMITE_Z, LIMITE_Z)
+
+  // On arrive au bout du wagon (là où est la porte, même un peu de biais) : on passe dans le wagon voisin
+  if (Math.abs(cam.position.x) < LIMITE_X - 0.3) porteTouchee = null // on s'en est éloigné
+  else if (Math.abs(cam.position.x) >= LIMITE_X - 0.05) toucherPorte(cam.position.x > 0 ? 'suivant' : 'precedent')
+}
+
+// --- Portes et changement de wagon ---
+// Tant qu'on reste contre la porte, on ne prévient qu'une fois toutes les 1,5 s : si elle était bloquée
+// (le chef de bord veut qu'on découvre d'abord un objet), on la repasse dès que c'est permis, sans reculer
+let porteTouchee = null
+let dernierEssai = 0
+
+function toucherPorte(id) {
+  if (porteTouchee === id && performance.now() - dernierEssai < 1500) return
+  porteTouchee = id
+  dernierEssai = performance.now()
+  emit('porte', id)
+}
+
+// Nouveau wagon. En arrivant : près de la porte arrière, regard vers le fond (+x).
+// En traversant une porte : on ressort de l'autre côté sans changer de regard, on continue son chemin.
+const ENTREES = { debut: -8.5, arriere: -8.5, fond: 8.5 }
+let aPlacer = false
+watch(
+  () => props.cleWagon,
+  () => (aPlacer = true), // fait à la prochaine image : la caméra est alors prête
+  { immediate: true },
+)
+
+function placer(cam) {
+  cam.position.x = ENTREES[props.entree] ?? ENTREES.debut
+  if (props.entree === 'debut' || !(props.entree in ENTREES)) {
+    cam.position.z = 0
+    cam.quaternion.setFromEuler(new Euler(0, -Math.PI / 2, 0, 'YXZ'))
+  }
+  porteTouchee = null
+  aPlacer = false
 }
 
 // --- Visée : un rayon part d'un point de l'écran ---
@@ -138,6 +178,7 @@ onUnmounted(() => {
 
 const { onBeforeRender } = useLoop()
 onBeforeRender(({ delta }) => {
+  if (aPlacer && camera.value) placer(camera.value)
   if (!props.actif || !camera.value) return
   deplacer(camera.value, delta)
   changerCible(cibleAuPoint(0, 0))

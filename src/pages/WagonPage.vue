@@ -104,11 +104,32 @@ watch(cible, (c) => {
   }, 1000)
 })
 
-onMounted(async () => {
+// La page reste en place d'un wagon à l'autre (voir App.vue) : on charge le wagon de l'adresse,
+// et on recommence à chaque changement d'adresse (porte, liste des objets, bouton retour du navigateur)
+const entree = ref('debut') // 'debut' : on arrive · 'arriere' / 'fond' : on vient de traverser cette porte en marchant
+
+async function ouvrirWagon(id) {
   try {
-    const [w, liste] = await Promise.all([getWagon(route.params.id), getWagons()])
-    wagon.value = w
+    const [w, liste] = await Promise.all([getWagon(id), getWagons()]) // déjà en mémoire si préchargé : immédiat
+    if (String(route.params.id) !== String(id)) return // on est déjà passé à un autre wagon
+    erreur.value = ''
+    entree.value = ['arriere', 'fond'].includes(history.state?.entree) ? history.state.entree : 'debut'
+    // Tout ce qui dépendait de l'ancien wagon repart de zéro
+    cible.value = null
+    listeOuverte.value = false
+    objetOuvert.value = null
+    objetsDecouverts.clear()
+    dernierObjetAnnonce = null
+    clearTimeout(timerSurvol)
+    messageMascotte.value =
+      modeMascotte.value === 'bavard'
+        ? t(
+            'Bienvenue à bord ! Regardez autour de vous, il y a des trésors dans ce wagon.',
+            'Welcome aboard! Look around, there are treasures in this wagon.',
+          )
+        : ''
     wagons.value = liste
+    wagon.value = w
     document.title = `Wagon ${w.debut}-${w.fin} · Musée-Train 2046`
   } catch (e) {
     console.error(e)
@@ -118,9 +139,17 @@ onMounted(async () => {
     )
     return
   }
-  if (modeMascotte.value !== 'bavard') messageMascotte.value = ''
-  if (avec3D) prechargerSuivant() // sans 3D, inutile de télécharger les modèles
+  if (avec3D) prechargerVoisins() // sans 3D, inutile de télécharger les modèles
   resetInactivite()
+}
+
+watch(
+  () => route.params.id,
+  (id) => id && ouvrirWagon(id),
+)
+
+onMounted(() => {
+  ouvrirWagon(route.params.id)
   window.addEventListener('keydown', entreeClavier)
   window.addEventListener('pointermove', resetInactivite)
   timerBavard = setInterval(() => {
@@ -153,14 +182,17 @@ function passerFrontiere() {
   resetInactivite()
 }
 
-// Pendant la visite, on prépare le wagon suivant : en passant la porte, il s'ouvre sans attente
-async function prechargerSuivant() {
+// Pendant la visite, on prépare les deux wagons voisins (données et décor 3D déjà décodé) :
+// en passant une porte, le wagon s'ouvre sans attente
+async function prechargerVoisins() {
   await prechargerWagon(wagon.value) // d'abord finir le wagon actuel, pour ne pas le ralentir
-  if (!suivant.value) return
-  try {
-    await prechargerWagon(await getWagon(suivant.value.id))
-  } catch {
-    // Pas grave : il se chargera normalement en passant la porte
+  for (const voisin of [suivant.value, precedent.value]) {
+    if (!voisin) continue
+    try {
+      await prechargerWagon(await getWagon(voisin.id), { preparerDecor: true })
+    } catch {
+      // Pas grave : il se chargera en passant la porte
+    }
   }
 }
 
@@ -192,12 +224,20 @@ function ouvrirListe() {
 // Clic avec le viseur sur un objet ou une porte (proche)
 function cliquer(c) {
   if (c.type === 'objet') return ouvrirBillet(c.id)
-  if (c.id === 'suivant' && objetsDecouverts.size === 0 && modeMascotte.value !== 'silencieux') {
+  passerPorte(c.id)
+}
+
+// Porte touchée en marchant (ou cliquée) : on passe directement dans le wagon voisin
+function passerPorte(id, enMarchant = false) {
+  if (id === 'suivant' && objetsDecouverts.size === 0 && modeMascotte.value !== 'silencieux') {
     message(t('Avant de repartir, découvrons au moins un objet de ce wagon !', "Before moving on, let's discover at least one object in this wagon!"))
     return
   }
-  const voisin = c.id === 'suivant' ? suivant.value : precedent.value
-  router.push(voisin ? `/wagon/${voisin.id}` : '/')
+  const voisin = id === 'suivant' ? suivant.value : precedent.value
+  // Au bout du train, on descend en gare seulement avec un clic : pas en reculant d'un pas par mégarde
+  if (!voisin) return enMarchant ? undefined : router.push('/')
+  // Par la porte du fond, on ressort par la porte arrière du wagon suivant ; par la porte arrière, au fond du précédent
+  router.push({ path: `/wagon/${voisin.id}`, state: { entree: id === 'suivant' ? 'arriere' : 'fond' } })
 }
 </script>
 
@@ -219,9 +259,11 @@ function cliquer(c) {
           :actif="actif"
           :tactile="tactile"
           :directions="directions"
+          :entree="entree"
           @verrou="verrouille = $event"
           @cible="cible = $event"
           @clic="cliquer"
+          @porte="(id) => passerPorte(id, true)"
           @tunnel="passerTunnel"
           @frontiere="passerFrontiere"
         />

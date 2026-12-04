@@ -47,7 +47,7 @@ onMounted(charger)
       {{ t('Monter à bord', 'All aboard') }}
     </RouterLink>
     <RouterLink to="/connexion" class="mt-8 ml-5 inline-block font-mono text-sm uppercase underline underline-offset-4">
-      Se connecter
+      {{ t('Se connecter', 'Log in') }}
     </RouterLink>
 
     <section aria-labelledby="titre-departs" class="mt-14 bg-tableau font-mono text-creme">
