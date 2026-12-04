@@ -38,6 +38,9 @@ onMounted(charger)
     >
       Monter à bord
     </RouterLink>
+    <RouterLink to="/connexion" class="mt-8 ml-5 inline-block font-mono text-sm uppercase underline underline-offset-4">
+      Se connecter
+    </RouterLink>
 
     <section aria-labelledby="titre-departs" class="mt-14 bg-tableau font-mono text-creme">
       <h2 id="titre-departs" class="border-b-2 border-rouge px-4 py-2 text-sm tracking-widest text-ambre uppercase">

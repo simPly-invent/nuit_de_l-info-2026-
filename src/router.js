@@ -5,6 +5,7 @@ const routes = [
   { path: '/', component: GarePage, meta: { title: 'La Gare' } },
   // Chargée seulement quand on monte à bord : le code 3D est lourd
   { path: '/wagon/:id', component: () => import('./pages/WagonPage.vue'), meta: { title: 'Wagon' } },
+  { path: '/connexion', component: () => import('./pages/ConnexionPage.vue'), meta: { title: 'Connexion' } },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 

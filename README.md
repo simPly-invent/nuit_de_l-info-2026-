@@ -43,6 +43,8 @@ Pour travailler sans base, passer `USE_MOCK` à `true` dans `src/api.js` : le si
   - **Au clavier, sans la 3D :** le bouton « Liste des objets » donne accès aux mêmes billets et aux wagons voisins.
   - **Si la 3D n'est pas disponible** (WebGL bloqué par le navigateur ou la carte graphique) : un message remplace la scène et propose la liste des objets.
   - **Le chef de bord**, en bas à gauche (`HudConducteur.vue`) : son buste 3D animé et ses messages (accueil, objet visé, anecdotes). Un clic sur son portrait choisit son humeur : Bavard, Discret ou Silencieux (sieste).
+- `/connexion` **Connexion / inscription** : le formulaire (titre, champs, bouton, liens) est fourni par l'API du back, la page l'affiche et lui envoie les champs. Lien « Se connecter » sur la Gare.
+  Il faut lancer l'API à côté (`npm run api`, voir `src/api/README.md`) et remplir dans `.env` : `VITE_API_URL` (adresse de l'API, ex. `http://localhost:3000`), `FRONTEND_ORIGIN` (ex. `http://localhost:5173`) et `SUPABASE_ANON_KEY`.
 
 ## Brancher Supabase
 
