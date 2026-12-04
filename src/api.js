@@ -1,6 +1,5 @@
 // Toutes les données du site passent par ce fichier.
 // Le musée (wagons, objets, sources) est lu dans Supabase, en lecture seule.
-// La connexion passe par l'API du back (serveur Node de l'équipe, npm run api) : voir en bas du fichier.
 
 import { supabase } from './supabase.js'
 import * as mock from './mock.js'
@@ -68,61 +67,6 @@ export async function getObjet(id) {
     image: convertirImage(ligne),
     sources: (ligne.sources || []).map((source) => ({ title: source.title, url: source.url })),
   }
-}
-
-// --- Connexion : API du back (npm run api) ---
-// L'API décrit elle-même ses formulaires (titre, champs, bouton, liens) : le front ne fait que les afficher.
-// Session dans des cookies httpOnly posés par l'API : credentials 'include' pour les envoyer.
-
-const API_BACK = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '')
-
-async function appelerApi(chemin, options = {}) {
-  if (!chemin.startsWith('/')) throw new Error(`Adresse d'API invalide : ${chemin}`) // jamais ailleurs que sur l'API
-  let reponse
-  try {
-    reponse = await fetch(API_BACK + chemin, { credentials: 'include', ...options })
-  } catch {
-    throw new Error("Le serveur de connexion ne répond pas. Il faut lancer l'API (npm run api).")
-  }
-  const corps = await reponse.json().catch(() => ({}))
-  if (!reponse.ok) {
-    const erreur = new Error(corps.error || `Erreur ${reponse.status}`) // l'API renvoie toujours { error: "message" }
-    erreur.status = reponse.status
-    throw erreur
-  }
-  return corps
-}
-
-/** { title, submit: { label, action }, fields: [{ name, type, label, required, autocomplete, hint… }], links: [{ label, form }] } */
-export function getFormulaire(chemin = '/auth/form/login') {
-  return appelerApi(chemin)
-}
-
-/** Envoie les champs du formulaire à son action (connexion ou inscription) → { id, email, profile } */
-export function envoyerFormulaire(action, valeurs) {
-  return appelerApi(action, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(valeurs),
-  })
-}
-
-// Sans adresse d'API (site en ligne sans back), on ne l'appelle pas : personne n'est connecté
-const API_CONFIGUREE = Boolean(import.meta.env.VITE_API_URL) || import.meta.env.DEV
-
-/** L'utilisateur connecté { id, email, profile: { username… } }, ou null */
-export async function getUtilisateur() {
-  if (!API_CONFIGUREE) return null
-  try {
-    return await appelerApi('/auth/me')
-  } catch (e) {
-    if (e.status === 401) return null
-    throw e
-  }
-}
-
-export function seDeconnecter() {
-  return appelerApi('/auth/logout', { method: 'POST' })
 }
 
 // --- Conversions : colonnes Supabase → format des composants ---

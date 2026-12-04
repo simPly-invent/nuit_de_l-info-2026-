@@ -6,7 +6,6 @@ const routes = [
   // Chargée seulement quand on monte à bord : le code 3D est lourd
   // cle : d'un wagon à l'autre, la page n'est pas recréée (voir App.vue)
   { path: '/wagon/:id', component: () => import('./pages/WagonPage.vue'), meta: { title: 'Wagon', cle: 'wagon' } },
-  { path: '/connexion', component: () => import('./pages/ConnexionPage.vue'), meta: { title: 'Connexion' } },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 
