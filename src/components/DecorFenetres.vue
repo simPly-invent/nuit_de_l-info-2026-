@@ -1,0 +1,517 @@
+<script setup>
+import { onUnmounted } from 'vue'
+import { useLoop, useTres } from '@tresjs/core'
+import {
+  CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, Plane, PlaneGeometry, RepeatWrapping, SRGBColorSpace, Vector3,
+} from 'three'
+import { trajet } from '../voyage.js'
+
+// Paysage qui défile derrière les fenêtres, des deux côtés du wagon (à placer dans <TresCanvas>).
+// Parallaxe : plusieurs calques à des distances différentes. Plus un calque est loin, plus il défile lentement.
+// Dehors (nature) pendant DUREE secondes, puis un tunnel pendant DUREE secondes, et ainsi de suite.
+// Le tunnel est un vrai objet de V × DUREE mètres qui arrive de l'avant et file vers l'arrière :
+// on voit sa façade (montagne et portail) approcher, la paroi passer, puis la sortie s'éloigner.
+// sousMarin : le tunnel est en verre, sous l'eau.
+const props = defineProps({
+  sousMarin: { type: Boolean, default: false },
+})
+// tunnel : true en entrant (la moitié du wagon est dedans), false en sortant · frontiere : à mi-tunnel
+const emit = defineEmits(['tunnel', 'frontiere'])
+
+const DUREE = 10 // secondes dehors, puis secondes dans le tunnel
+const V = 25 // vitesse du train (m/s)
+const LONGUEUR = 240 // longueur des calques du paysage (m) : assez pour ne jamais voir leur bout, même en biais
+const LT = V * DUREE // longueur du tunnel (m) : on y reste DUREE secondes
+const PAROI = 3.2 // distance de la paroi du tunnel à l'axe du wagon (les parois du wagon sont à 2,5 m)
+const DEMI_WAGON = 10
+
+// --- Outils de dessin ---
+
+// Hasard reproductible : le même décor à chaque visite
+function hasard(graine) {
+  return () => {
+    graine = (graine + 0x6d2b79f5) | 0
+    let t = Math.imul(graine ^ (graine >>> 15), 1 | graine)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+// Ligne de crête qui se raccorde d'un bout à l'autre du motif (fréquences entières)
+function crete(alea, base, amplitude, harmoniques = 5) {
+  const ondes = Array.from({ length: harmoniques }, (_, k) => ({
+    f: k + 1,
+    a: (amplitude * (0.4 + alea())) / (k + 1),
+    p: alea() * Math.PI * 2,
+  }))
+  return (x, motif) => base + ondes.reduce((s, o) => s + o.a * Math.sin((2 * Math.PI * o.f * x) / motif + o.p), 0)
+}
+
+/**
+ * Un calque = une image (canvas) répétée sur un grand plan vertical.
+ * Le motif fait `motif` mètres de large et couvre la hauteur `bas`…`haut` (m, 0 = sol du wagon).
+ * `dessin(p)` dessine en mètres grâce à p.X() et p.Y(). Il est appelé 3 fois, décalé d'un motif
+ * à gauche et à droite, pour que ce qui dépasse d'un bord réapparaisse de l'autre côté.
+ */
+function creerTexture({ motif, bas, haut, largeur = 2048, hauteur = 512, graine, dessin }, longueur = LONGUEUR) {
+  const canvas = document.createElement('canvas')
+  canvas.width = largeur
+  canvas.height = hauteur
+  const ctx = canvas.getContext('2d')
+  const sx = largeur / motif
+  const sy = hauteur / (haut - bas)
+  for (const decalage of [-largeur, 0, largeur]) {
+    ctx.save()
+    ctx.translate(decalage, 0)
+    dessin({
+      ctx, motif, largeur, hauteur, sx, sy,
+      alea: hasard(graine),
+      X: (m) => m * sx,
+      Y: (m) => (haut - m) * sy,
+    })
+    ctx.restore()
+  }
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  texture.wrapS = RepeatWrapping
+  texture.repeat.x = longueur / motif
+  texture.anisotropy = 4
+  return texture
+}
+
+function degrade(p, arrets) {
+  const g = p.ctx.createLinearGradient(0, p.Y(arrets[0][0]), 0, p.Y(arrets.at(-1)[0]))
+  const h0 = arrets[0][0]
+  const h1 = arrets.at(-1)[0]
+  for (const [m, couleur] of arrets) g.addColorStop((m - h0) / (h1 - h0), couleur)
+  p.ctx.fillStyle = g
+  p.ctx.fillRect(0, 0, p.largeur, p.hauteur)
+}
+
+// Remplit sous une crête, jusqu'en bas de l'image
+function relief(p, hauteurEn, couleur) {
+  const { ctx } = p
+  ctx.fillStyle = couleur
+  ctx.beginPath()
+  ctx.moveTo(0, p.hauteur)
+  for (let i = 0; i <= 256; i++) {
+    const x = (i / 256) * p.motif
+    ctx.lineTo(p.X(x), p.Y(hauteurEn(x, p.motif)))
+  }
+  ctx.lineTo(p.largeur, p.hauteur)
+  ctx.fill()
+}
+
+function ellipse(p, x, y, rx, ry, couleur) {
+  p.ctx.fillStyle = couleur
+  p.ctx.beginPath()
+  p.ctx.ellipse(p.X(x), p.Y(y), rx * p.sx, ry * p.sy, 0, 0, Math.PI * 2)
+  p.ctx.fill()
+}
+
+function rect(p, x, y, l, h, couleur) {
+  p.ctx.fillStyle = couleur
+  p.ctx.fillRect(p.X(x), p.Y(y + h), l * p.sx, h * p.sy)
+}
+
+function choisir(alea, liste) {
+  return liste[Math.floor(alea() * liste.length)]
+}
+
+// --- Les calques ---
+// distance : depuis l'axe du wagon (les parois sont à 2,5 m) · vitesse : m/s de défilement
+
+const NATURE = [
+  {
+    nom: 'ciel', distance: 70, bas: -90, haut: 70, motif: 160, vitesse: 1.5, hauteur: 1024, largeur: 1024, graine: 1,
+    dessin(p) {
+      degrade(p, [[70, '#3f86cc'], [20, '#8cc4e6'], [2, '#dcefF4'], [1.4, '#9bb48a'], [-90, '#5d7f4c']])
+      for (let i = 0; i < 7; i++) {
+        const x = p.alea() * p.motif
+        const y = 18 + p.alea() * 28
+        for (let k = 0; k < 6; k++) {
+          ellipse(p, x + (p.alea() - 0.5) * 14, y + (p.alea() - 0.3) * 3, 4 + p.alea() * 5, 1.6 + p.alea() * 2, 'rgba(255,255,255,0.8)')
+        }
+      }
+      relief(p, crete(p.alea, 6, 6), '#93acc4') // montagnes lointaines, bleutées
+      relief(p, crete(p.alea, 2.5, 2.5, 7), '#7c9c86')
+    },
+  },
+  {
+    nom: 'collines', distance: 30, bas: -40, haut: 20, motif: 100, vitesse: 7, graine: 2,
+    dessin(p) {
+      const sol = crete(p.alea, 1, 3, 4)
+      // arbres et maisons posés sur la crête (dessinés avant la colline : leur pied est caché)
+      for (let i = 0; i < 40; i++) {
+        const x = p.alea() * p.motif
+        ellipse(p, x, sol(x, p.motif) + 0.8, 1 + p.alea() * 1.2, 1.4 + p.alea(), choisir(p.alea, ['#4e7b3c', '#5d8a43', '#3f6b35']))
+      }
+      for (let i = 0; i < 3; i++) {
+        const x = p.alea() * p.motif
+        const y = sol(x, p.motif) - 0.3
+        rect(p, x, y, 2.2, 1.6, '#efe6d3')
+        p.ctx.fillStyle = '#b8432a'
+        p.ctx.beginPath()
+        p.ctx.moveTo(p.X(x - 0.3), p.Y(y + 1.6))
+        p.ctx.lineTo(p.X(x + 1.1), p.Y(y + 2.6))
+        p.ctx.lineTo(p.X(x + 2.5), p.Y(y + 1.6))
+        p.ctx.fill()
+      }
+      relief(p, sol, '#6d9b4c')
+      relief(p, crete(p.alea, -3, 1.5, 3), '#7ea85a') // un champ plus clair devant
+    },
+  },
+  {
+    nom: 'arbres', distance: 12, bas: -20, haut: 14, motif: 70, vitesse: 18, graine: 3,
+    dessin(p) {
+      const sol = -1.5
+      for (let i = 0; i < 16; i++) {
+        const x = p.alea() * p.motif
+        const h = 5 + p.alea() * 5
+        rect(p, x - 0.2, sol, 0.4, h * 0.45, '#5b4330')
+        if (p.alea() < 0.4) {
+          // sapin
+          p.ctx.fillStyle = '#2f5e34'
+          p.ctx.beginPath()
+          p.ctx.moveTo(p.X(x - h * 0.28), p.Y(sol + h * 0.2))
+          p.ctx.lineTo(p.X(x), p.Y(sol + h))
+          p.ctx.lineTo(p.X(x + h * 0.28), p.Y(sol + h * 0.2))
+          p.ctx.fill()
+        } else {
+          // feuillu : quelques boules de feuillage
+          const vert = choisir(p.alea, ['#3f7a35', '#4f8c3e', '#5a9440'])
+          for (let k = 0; k < 5; k++) {
+            ellipse(p, x + (p.alea() - 0.5) * h * 0.4, sol + h * (0.55 + p.alea() * 0.3), h * 0.2, h * 0.2, vert)
+          }
+        }
+      }
+      rect(p, 0, -20, p.motif, 18.5, '#8bb35a')
+      for (let i = 0; i < 30; i++) rect(p, p.alea() * p.motif, -20, 0.4, 18.5, 'rgba(60,90,30,0.12)') // sillons
+    },
+  },
+  {
+    nom: 'talus', distance: 4.2, bas: -8, haut: 7, motif: 40, vitesse: 25, graine: 4,
+    dessin(p) {
+      // poteaux de la caténaire, tous les 20 m, et le câble
+      for (const x of [6, 26]) {
+        rect(p, x, -1, 0.25, 7.2, '#5b6066')
+        rect(p, x - 1.6, 5.6, 1.85, 0.12, '#5b6066')
+      }
+      rect(p, 0, 5.4, p.motif, 0.04, '#2b2d30')
+      const sol = crete(p.alea, -0.6, 0.25, 6)
+      for (let i = 0; i < 14; i++) {
+        const x = p.alea() * p.motif
+        ellipse(p, x, sol(x, p.motif) + 0.2, 0.6 + p.alea() * 0.8, 0.5 + p.alea() * 0.5, choisir(p.alea, ['#3d6b2c', '#4c7c33']))
+      }
+      relief(p, sol, '#6a8f3f')
+      for (let i = 0; i < 200; i++) {
+        const x = p.alea() * p.motif
+        rect(p, x, sol(x, p.motif) - 0.25, 0.05, 0.3, 'rgba(40,70,20,0.5)') // touffes d'herbe
+      }
+    },
+  },
+]
+
+const TUNNEL = [
+  {
+    nom: 'tunnel', distance: PAROI, bas: -8, haut: 9, motif: 24, vitesse: V, graine: 5,
+    dessin(p) {
+      degrade(p, [[9, '#0c0b0a'], [3, '#24221f'], [0, '#1f1d1b'], [-8, '#090908']])
+      for (let i = 0; i < 400; i++) {
+        rect(p, p.alea() * p.motif, -8 + p.alea() * 17, 0.3, 0.15, `rgba(255,255,255,${0.02 + p.alea() * 0.03})`)
+      }
+      for (let x = 0; x < p.motif; x += 3) {
+        rect(p, x, -8, 0.08, 17, '#12110f') // joints des voussoirs
+        rect(p, x + 0.08, -8, 0.04, 17, 'rgba(255,255,255,0.05)')
+      }
+      for (const y of [0.4, 0.55, 2.9]) rect(p, 0, y, p.motif, 0.06, '#0d0d0c') // câbles
+      rect(p, 7, 1.0, 0.3, 0.2, '#2e8b57') // panneau de secours vert
+      for (const x of [0, 12]) {
+        // lampes, avec leur halo
+        const g = p.ctx.createRadialGradient(p.X(x + 0.4), p.Y(2.4), 0, p.X(x + 0.4), p.Y(2.4), 2.5 * p.sx)
+        g.addColorStop(0, 'rgba(255,205,130,0.45)')
+        g.addColorStop(1, 'rgba(255,205,130,0)')
+        p.ctx.fillStyle = g
+        p.ctx.fillRect(p.X(x - 2.5), p.Y(5), 5.8 * p.sx, 5 * p.sy)
+        rect(p, x, 2.33, 0.8, 0.14, '#fff2c8')
+      }
+    },
+  },
+]
+
+const SOUS_MARIN = [
+  {
+    nom: 'eau', distance: 60, bas: -80, haut: 60, motif: 140, vitesse: 1.2, hauteur: 1024, largeur: 1024, graine: 6,
+    dessin(p) {
+      degrade(p, [[60, '#5cc3e0'], [12, '#1d7aa6'], [-10, '#0b3f66'], [-80, '#031a2e']])
+      for (let i = 0; i < 9; i++) {
+        // rayons de lumière venus de la surface
+        const x = p.alea() * p.motif
+        const l = 2 + p.alea() * 4
+        p.ctx.fillStyle = 'rgba(210,245,255,0.07)'
+        p.ctx.beginPath()
+        p.ctx.moveTo(p.X(x), p.Y(60))
+        p.ctx.lineTo(p.X(x + l), p.Y(60))
+        p.ctx.lineTo(p.X(x + l * 3 + 10), p.Y(-20))
+        p.ctx.lineTo(p.X(x + 10), p.Y(-20))
+        p.ctx.fill()
+      }
+      for (let i = 0; i < 300; i++) ellipse(p, p.alea() * p.motif, -60 + p.alea() * 110, 0.15, 0.15, 'rgba(255,255,255,0.12)')
+      relief(p, crete(p.alea, -6, 4), '#0a3352') // fond marin lointain
+    },
+  },
+  {
+    nom: 'fond', distance: 20, bas: -30, haut: 12, motif: 90, vitesse: 6, graine: 7,
+    dessin(p) {
+      const sable = crete(p.alea, -4, 1.5, 4)
+      for (let i = 0; i < 22; i++) {
+        // algues qui ondulent
+        const x = p.alea() * p.motif
+        const h = 3 + p.alea() * 5
+        const y0 = sable(x, p.motif)
+        p.ctx.strokeStyle = choisir(p.alea, ['#2f8a5a', '#3c9e62', '#23704a'])
+        p.ctx.lineWidth = 0.35 * p.sx
+        p.ctx.lineCap = 'round'
+        p.ctx.beginPath()
+        p.ctx.moveTo(p.X(x), p.Y(y0))
+        p.ctx.bezierCurveTo(p.X(x + 1), p.Y(y0 + h / 3), p.X(x - 1), p.Y(y0 + (2 * h) / 3), p.X(x + 0.5), p.Y(y0 + h))
+        p.ctx.stroke()
+      }
+      for (let i = 0; i < 10; i++) {
+        // coraux branchus
+        const x = p.alea() * p.motif
+        const y0 = sable(x, p.motif)
+        p.ctx.strokeStyle = choisir(p.alea, ['#e86a5a', '#f2a03d', '#c45ab0'])
+        p.ctx.lineWidth = 0.25 * p.sx
+        for (let k = 0; k < 5; k++) {
+          const a = -Math.PI / 2 + (p.alea() - 0.5) * 1.6
+          const r = 1 + p.alea() * 1.5
+          p.ctx.beginPath()
+          p.ctx.moveTo(p.X(x), p.Y(y0))
+          p.ctx.lineTo(p.X(x + Math.cos(a) * r), p.Y(y0 - Math.sin(a) * r))
+          p.ctx.stroke()
+        }
+      }
+      for (let i = 0; i < 8; i++) {
+        const x = p.alea() * p.motif
+        ellipse(p, x, sable(x, p.motif), 1 + p.alea() * 2, 0.8 + p.alea(), '#4f5d63') // rochers
+      }
+      relief(p, sable, '#c8b27a')
+      relief(p, crete(p.alea, -7, 0.8, 3), '#a8915c')
+    },
+  },
+  {
+    nom: 'poissons', distance: 9, bas: -12, haut: 12, motif: 60, vitesse: 12, graine: 8,
+    dessin(p) {
+      for (let b = 0; b < 6; b++) {
+        // un banc de poissons
+        const cx = p.alea() * p.motif
+        const cy = -4 + p.alea() * 12
+        const couleur = choisir(p.alea, ['#f2b33d', '#ff7f50', '#cfd8dc', '#ffd54f'])
+        const taille = 0.3 + p.alea() * 0.4
+        for (let i = 0; i < 6 + p.alea() * 8; i++) {
+          const x = cx + (p.alea() - 0.5) * 6
+          const y = cy + (p.alea() - 0.5) * 3
+          ellipse(p, x, y, taille, taille * 0.4, couleur)
+          p.ctx.beginPath()
+          p.ctx.moveTo(p.X(x + taille * 0.8), p.Y(y))
+          p.ctx.lineTo(p.X(x + taille * 1.5), p.Y(y + taille * 0.4))
+          p.ctx.lineTo(p.X(x + taille * 1.5), p.Y(y - taille * 0.4))
+          p.ctx.fill()
+          ellipse(p, x - taille * 0.55, y + taille * 0.08, taille * 0.07, taille * 0.07, '#1b1b18')
+        }
+      }
+      for (let i = 0; i < 2; i++) {
+        // méduses
+        const x = p.alea() * p.motif
+        const y = 2 + p.alea() * 6
+        p.ctx.fillStyle = 'rgba(240,170,220,0.85)'
+        p.ctx.beginPath()
+        p.ctx.ellipse(p.X(x), p.Y(y), 0.6 * p.sx, 0.5 * p.sy, 0, Math.PI, 0)
+        p.ctx.fill()
+        p.ctx.strokeStyle = 'rgba(240,170,220,0.85)'
+        p.ctx.lineWidth = 0.06 * p.sx
+        for (let k = -2; k <= 2; k++) {
+          p.ctx.beginPath()
+          p.ctx.moveTo(p.X(x + k * 0.22), p.Y(y))
+          p.ctx.quadraticCurveTo(p.X(x + k * 0.22 + 0.3), p.Y(y - 0.7), p.X(x + k * 0.22), p.Y(y - 1.4))
+          p.ctx.stroke()
+        }
+      }
+      p.ctx.strokeStyle = 'rgba(255,255,255,0.75)'
+      p.ctx.lineWidth = 0.04 * p.sx
+      for (let i = 0; i < 40; i++) {
+        // bulles
+        const r = 0.05 + p.alea() * 0.12
+        p.ctx.beginPath()
+        p.ctx.ellipse(p.X(p.alea() * p.motif), p.Y(-6 + p.alea() * 16), r * p.sx, r * p.sy, 0, 0, Math.PI * 2)
+        p.ctx.stroke()
+      }
+    },
+  },
+  {
+    nom: 'verre', distance: PAROI, bas: -8, haut: 9, motif: 18, vitesse: V, graine: 9,
+    dessin(p) {
+      // Le tunnel est en verre : on ne dessine que sa structure, l'eau se voit entre les arceaux
+      rect(p, 0, -8, p.motif, 6.8, '#3e4c53') // plancher du tunnel
+      rect(p, 0, -1.25, p.motif, 0.1, '#8fa6b0')
+      rect(p, 0, 8.4, p.motif, 0.6, '#3e4c53')
+      rect(p, 0, 4.5, p.motif, 0.05, 'rgba(190,225,235,0.9)') // joint entre deux vitres
+      for (let x = 0; x < p.motif; x += 6) {
+        rect(p, x, -1.2, 0.36, 9.6, '#5c6f78') // arceaux métalliques
+        rect(p, x + 0.06, -1.2, 0.12, 9.6, '#a9bcc4')
+        for (let y = -0.8; y < 8.4; y += 0.9) ellipse(p, x + 0.27, y, 0.04, 0.04, '#2c363b') // rivets
+      }
+    },
+  },
+]
+
+// Façade d'une entrée de tunnel : un plan perpendiculaire à la voie, de chaque côté.
+// u = distance depuis la paroi du tunnel (0 = bord de la voie, avec le portail en pierre).
+const FZ = 90
+function facade(sousMarin) {
+  return {
+    motif: FZ, bas: -80, haut: 70, largeur: 1024, hauteur: 1024, graine: 10,
+    dessin(p) {
+      // Sous l'eau, le tunnel de verre a de l'eau derrière : la façade va jusqu'en haut, avec du ciel peint
+      if (sousMarin) degrade(p, [[70, '#3f86cc'], [20, '#8cc4e6'], [2, '#dceff4'], [-80, '#dceff4']])
+      const sommet = (u) => 22 + u * 0.3 + 4 * Math.sin(u * 0.21) + 2 * Math.sin(u * 0.53 + 1)
+      relief(p, sommet, sousMarin ? '#8a7a5c' : '#6b7a55') // montagne (ou falaise au bord de la mer)
+      // Ombre en bas de la pente, pour lui donner du relief
+      const ombre = p.ctx.createLinearGradient(0, p.Y(40), 0, p.Y(-1))
+      ombre.addColorStop(0, 'rgba(0,0,0,0)')
+      ombre.addColorStop(1, 'rgba(20,25,15,0.45)')
+      p.ctx.fillStyle = ombre
+      p.ctx.fillRect(0, p.Y(40), p.largeur, p.Y(-1) - p.Y(40))
+      for (let y = 2; y < 50; y += 3 + p.alea() * 3) {
+        // strates de roche
+        rect(p, p.alea() * 10, y, FZ, 0.25 + p.alea() * 0.3, sousMarin ? 'rgba(90,70,45,0.45)' : 'rgba(70,72,60,0.4)')
+      }
+      for (let i = 0; i < 60; i++) {
+        const u = 3 + p.alea() * (FZ - 3)
+        ellipse(p, u, -1 + p.alea() * (sommet(u) - 3), 1 + p.alea() * 3, 0.6 + p.alea() * 2, 'rgba(60,60,55,0.35)') // rochers
+      }
+      for (let i = 0; i < 120; i++) {
+        // arbres (buissons secs sur la falaise)
+        const u = 3 + p.alea() * (FZ - 3)
+        const y = -1 + p.alea() * (sommet(u) - 1)
+        ellipse(p, u, y, 0.8 + p.alea() * 1.4, 1 + p.alea() * 1.5, sousMarin ? '#6f6a3f' : choisir(p.alea, ['#3f6b35', '#2f5e34', '#4e7b3c']))
+      }
+      rect(p, 0, -80, FZ, 78.8, sousMarin ? '#c8b27a' : '#4f5b3e') // sol
+      // Portail : pierres taillées (béton sous l'eau), joints, et l'ombre du trou
+      rect(p, 0, -1.2, 2.4, 8.8, sousMarin ? '#9aa3a8' : '#8b8173')
+      for (let y = -1.2, rang = 0; y < 7.6; y += 0.6, rang++) {
+        rect(p, 0, y, 2.4, 0.05, 'rgba(0,0,0,0.35)')
+        rect(p, rang % 2 ? 0.8 : 1.6, y, 0.05, 0.6, 'rgba(0,0,0,0.35)')
+      }
+      rect(p, 0, -1.2, 0.3, 8.8, '#1a1917')
+    },
+  }
+}
+
+// --- Construction ---
+
+const racine = new Group()
+const couches = [] // textures qui défilent : { texture, vitesse, motif, sens }
+
+// Sous l'eau, le paysage est découpé là où passe le tunnel (sinon on le verrait à travers le verre).
+// Avec clipIntersection, n'est coupé que ce qui est à la fois après le début et avant la fin du tunnel.
+const debutTunnel = new Plane(new Vector3(-1, 0, 0), 0) // côté négatif : x > début
+const finTunnel = new Plane(new Vector3(1, 0, 0), 0) // côté négatif : x < fin
+
+const textures = new Map() // un dessin par calque, partagé par toutes ses copies
+function ajouterCalques(parent, calques, { longueur, x = 0, vitesseSupport = 0, decoupe = false }) {
+  for (const calque of calques) {
+    if (!textures.has(calque)) textures.set(calque, creerTexture(calque, longueur))
+    for (const cote of [-1, 1]) {
+      const t = textures.get(calque).clone() // chaque plan défile avec son propre décalage
+      t.offset.x = cote === 1 ? 0.37 : 0 // les deux côtés ne montrent pas la même chose en face
+      // MeshBasicMaterial : le décor n'est pas éclairé par les lampes du wagon
+      const materiau = new MeshBasicMaterial({ map: t, alphaTest: 0.4, toneMapped: false })
+      if (decoupe) {
+        materiau.clippingPlanes = [debutTunnel, finTunnel]
+        materiau.clipIntersection = true
+      }
+      const plan = new Mesh(new PlaneGeometry(longueur, calque.haut - calque.bas), materiau)
+      plan.position.set(x, (calque.haut + calque.bas) / 2, cote * calque.distance)
+      plan.rotation.y = cote === 1 ? Math.PI : 0 // face tournée vers le wagon
+      parent.add(plan)
+      // Le train roule vers +x : le paysage file vers -x. Côté z > 0, le plan est retourné, donc on inverse.
+      // Un calque accroché au tunnel avance déjà à V avec lui : son image ne défile que de la différence.
+      const vitesse = calque.vitesse - vitesseSupport
+      if (vitesse) couches.push({ texture: t, vitesse, motif: calque.motif, sens: -cote })
+    }
+  }
+}
+
+ajouterCalques(racine, NATURE, { longueur: LONGUEUR, decoupe: props.sousMarin })
+
+// Deux tunnels identiques, espacés d'un tour (2 × LT) : quand l'un sort du champ derrière, l'autre arrive devant
+const texFacade = creerTexture(facade(props.sousMarin), FZ)
+const tunnels = [0, 1].map(() => {
+  const groupe = new Group() // x = 0 du groupe : l'entrée du tunnel ; x = LT : la sortie
+  ajouterCalques(groupe, props.sousMarin ? SOUS_MARIN : TUNNEL, { longueur: LT, x: LT / 2, vitesseSupport: V })
+  for (const x of [0, LT]) {
+    for (const cote of [-1, 1]) {
+      const plan = new Mesh(
+        new PlaneGeometry(FZ, 150),
+        new MeshBasicMaterial({ map: texFacade, alphaTest: 0.4, side: DoubleSide, toneMapped: false }),
+      )
+      plan.position.set(x, -5, cote * (PAROI + FZ / 2))
+      plan.rotation.y = (-cote * Math.PI) / 2 // u = 0 (le portail) au bord de la voie
+      groupe.add(plan)
+    }
+  }
+  racine.add(groupe)
+  return groupe
+})
+
+const { renderer } = useTres()
+renderer.localClippingEnabled = true
+
+// --- Animation ---
+
+let temps = 1 // au départ, la sortie du tunnel précédent est déjà 25 m derrière
+let tauAvant = temps
+let dedans = false
+const { onBeforeRender } = useLoop()
+onBeforeRender(({ delta }) => {
+  const dt = Math.min(delta, 0.1) // retour sur l'onglet : pas de saut géant
+  temps += dt
+  const tau = temps % (2 * DUREE) // 0 → DUREE : dehors ; DUREE → 2 DUREE : dans le tunnel
+  const entree = V * (DUREE - tau) // x de l'entrée du tunnel : passe au milieu du wagon à tau = DUREE
+  tunnels[0].position.x = entree
+  tunnels[1].position.x = entree - 2 * LT
+
+  // Le tunnel le plus proche du wagon : c'est lui qui découpe le paysage et assombrit le wagon
+  const proche = Math.abs(entree + LT / 2) < Math.abs(entree - 1.5 * LT) ? entree : entree - 2 * LT
+  debutTunnel.constant = proche
+  finTunnel.constant = -(proche + LT)
+
+  // Part du wagon (x de -10 à 10) déjà dans le tunnel : la lumière baisse progressivement
+  const couvert = Math.max(0, Math.min(DEMI_WAGON, proche + LT) - Math.max(-DEMI_WAGON, proche)) / (2 * DEMI_WAGON)
+  trajet.nuit = couvert
+  if (couvert > 0.5 !== dedans) {
+    dedans = !dedans
+    emit('tunnel', dedans)
+  }
+  if (tauAvant < 1.5 * DUREE && tau >= 1.5 * DUREE) emit('frontiere') // milieu du tunnel
+  tauAvant = tau
+
+  for (const c of couches) c.texture.offset.x = (c.texture.offset.x + (c.sens * c.vitesse * dt) / c.motif) % 1
+})
+
+onUnmounted(() => {
+  trajet.nuit = 0
+  racine.traverse((o) => {
+    if (!o.isMesh) return
+    o.geometry.dispose()
+    o.material.map.dispose()
+    o.material.dispose()
+  })
+})
+</script>
+
+<template>
+  <primitive :object="racine" />
+</template>

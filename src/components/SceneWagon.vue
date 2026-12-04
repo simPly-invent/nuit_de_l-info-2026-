@@ -2,6 +2,8 @@
 import { TresCanvas } from '@tresjs/core'
 import { PointerLockControls } from '@tresjs/cientos'
 import WagonDecor from './WagonDecor.vue'
+import DecorFenetres from './DecorFenetres.vue'
+import EclairageWagon from './EclairageWagon.vue'
 import ObjetExpose from './ObjetExpose.vue'
 import Visiteur from './Visiteur.vue'
 
@@ -11,7 +13,7 @@ defineProps({
   tactile: { type: Boolean, default: false },
   directions: { type: Set, default: () => new Set() },
 })
-const emit = defineEmits(['verrou', 'cible', 'clic'])
+const emit = defineEmits(['verrou', 'cible', 'clic', 'tunnel', 'frontiere'])
 
 // Zones cliquables (invisibles) devant les portes : x = 10 → wagon suivant, x = -10 → précédent
 const PORTES = [
@@ -35,10 +37,16 @@ const PORTES = [
       @clic="emit('clic', $event)"
     />
 
-    <TresAmbientLight :intensity="1.2" />
-    <TresPointLight v-for="x in [-6, 0, 6]" :key="x" :position="[x, 2.2, 0]" :intensity="7" :distance="12" color="#efe6d3" />
+    <!-- Lumières du wagon : elles baissent dans le tunnel -->
+    <EclairageWagon />
 
     <WagonDecor :url="wagon.modele" />
+    <!-- Paysage qui défile derrière les fenêtres ; dès 2027, le tunnel est en verre, sous l'eau -->
+    <DecorFenetres
+      :sous-marin="wagon.debut >= 2027"
+      @tunnel="emit('tunnel', $event)"
+      @frontiere="emit('frontiere')"
+    />
     <ObjetExpose v-for="objet in wagon.objets" :key="objet.id" :objet="objet" />
 
     <TresMesh

@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '../voyage.js'
 import { ref, onMounted } from 'vue'
 
 // Équivalent clavier de la scène 3D : les objets du wagon et les portes
@@ -18,33 +19,33 @@ onMounted(() => dialogue.value.showModal())
   <dialog
     ref="dialogue"
     aria-labelledby="titre-liste"
-    class="m-auto w-[min(32rem,calc(100%-2rem))] border-2 border-noir bg-creme p-6 text-noir backdrop:bg-noir/75"
+    class="m-auto w-[min(32rem,calc(100%-2rem))] border-2 border-encre bg-papier p-6 text-encre backdrop:bg-noir/75"
     @close="emit('fermer')"
   >
     <div class="flex items-start justify-between gap-4">
-      <h2 id="titre-liste" class="font-titre text-3xl font-extrabold uppercase">Objets du wagon</h2>
-      <button type="button" aria-label="Fermer la liste" class="px-2 text-xl" @click="dialogue.close()">✕</button>
+      <h2 id="titre-liste" class="font-titre text-3xl font-extrabold uppercase">{{ t('Objets du wagon', 'Objects in this wagon') }}</h2>
+      <button type="button" :aria-label="t('Fermer la liste', 'Close the list')" class="px-2 text-xl" @click="dialogue.close()">✕</button>
     </div>
 
-    <ul class="mt-4 border-t-2 border-noir">
-      <li v-for="objet in objets" :key="objet.id" class="border-b border-noir">
+    <ul class="mt-4 border-t-2 border-encre">
+      <li v-for="objet in objets" :key="objet.id" class="border-b border-encre">
         <button
           type="button"
-          class="flex w-full items-baseline justify-between gap-4 py-3 text-left hover:bg-billet"
+          class="flex w-full items-baseline justify-between gap-4 py-3 text-left hover:bg-fond"
           @click="emit('choisir', objet.id)"
         >
           <span class="font-semibold">{{ objet.nom }}</span>
-          <span class="font-mono text-sm text-vert">{{ objet.annee }}</span>
+          <span class="font-mono text-sm text-accent">{{ objet.annee }}</span>
         </button>
       </li>
     </ul>
 
-    <nav aria-label="Changer de wagon" class="mt-6 flex flex-wrap justify-between gap-3 font-mono text-sm uppercase">
+    <nav :aria-label="t('Changer de wagon', 'Change wagon')" class="mt-6 flex flex-wrap justify-between gap-3 font-mono text-sm uppercase">
       <RouterLink :to="precedent ? `/wagon/${precedent.id}` : '/'" class="underline underline-offset-4">
-        ← {{ precedent ? `Wagon ${precedent.debut} – ${precedent.fin}` : 'Retour en gare' }}
+        ← {{ precedent ? `Wagon ${precedent.debut} – ${precedent.fin}` : t('Retour en gare', 'Back to the station') }}
       </RouterLink>
       <RouterLink :to="suivant ? `/wagon/${suivant.id}` : '/'" class="underline underline-offset-4">
-        {{ suivant ? `Wagon ${suivant.debut} – ${suivant.fin}` : 'Terminus : la gare' }} →
+        {{ suivant ? `Wagon ${suivant.debut} – ${suivant.fin}` : t('Terminus : la gare', 'Terminus: the station') }} →
       </RouterLink>
     </nav>
   </dialog>
