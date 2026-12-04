@@ -1,10 +1,10 @@
 <script setup>
-import { onBeforeUnmount, onUnmounted } from 'vue'
+import { onBeforeUnmount, onUnmounted, watch } from 'vue'
 import { useLoop, useTres } from '@tresjs/core'
 import {
   CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, Plane, PlaneGeometry, RepeatWrapping, SRGBColorSpace, Vector3,
 } from 'three'
-import { trajet } from '../voyage.js'
+import { trajet, langue } from '../voyage.js'
 
 // Paysage qui défile derrière les fenêtres, des deux côtés du wagon (à placer dans <TresCanvas>).
 // Parallaxe : plusieurs calques à des distances différentes. Plus un calque est loin, plus il défile lentement.
@@ -121,20 +121,185 @@ function choisir(alea, liste) {
 // --- Les calques ---
 // distance : depuis l'axe du wagon (les parois sont à 2,5 m) · vitesse : m/s de défilement
 
+// Petits outils de dessin en plus, pour donner du volume
+
+// Remplit sous une crête avec un dégradé vertical (haut → bas)
+function reliefDegrade(p, hauteurEn, haut, bas, couleurs) {
+  const g = p.ctx.createLinearGradient(0, p.Y(haut), 0, p.Y(bas))
+  couleurs.forEach((c, i) => g.addColorStop(i / (couleurs.length - 1), c))
+  relief(p, hauteurEn, g)
+}
+
+// Arbre feuillu : boules de feuillage sombres, puis éclairées en haut à gauche (le soleil)
+function feuillu(p, x, sol, h, teintes) {
+  const [ombre, milieu, lumiere] = teintes
+  rect(p, x - h * 0.03, sol, h * 0.06, h * 0.5, '#4a3626')
+  rect(p, x - h * 0.03, sol, h * 0.02, h * 0.5, '#6b4f36')
+  const boules = Array.from({ length: 6 }, () => [x + (p.alea() - 0.5) * h * 0.45, sol + h * (0.55 + p.alea() * 0.3), h * (0.16 + p.alea() * 0.08)])
+  for (const [bx, by, r] of boules) ellipse(p, bx + r * 0.15, by - r * 0.15, r, r, ombre)
+  for (const [bx, by, r] of boules) ellipse(p, bx, by, r * 0.85, r * 0.85, milieu)
+  for (const [bx, by, r] of boules) ellipse(p, bx - r * 0.3, by + r * 0.3, r * 0.4, r * 0.4, lumiere)
+}
+
+// Sapin : trois étages, ombré à droite
+function sapin(p, x, sol, h) {
+  rect(p, x - h * 0.025, sol, h * 0.05, h * 0.25, '#4a3626')
+  for (let k = 0; k < 3; k++) {
+    const base = sol + h * (0.15 + k * 0.25)
+    const l = h * (0.32 - k * 0.07)
+    const sommet = base + h * 0.42
+    for (const [moitie, couleur] of [[-1, '#2f6a3a'], [1, '#22502c']]) {
+      p.ctx.fillStyle = couleur
+      p.ctx.beginPath()
+      p.ctx.moveTo(p.X(x), p.Y(base - h * 0.03))
+      p.ctx.lineTo(p.X(x + moitie * l), p.Y(base))
+      p.ctx.lineTo(p.X(x), p.Y(sommet))
+      p.ctx.fill()
+    }
+  }
+}
+
+// Nuage moelleux : ombre grise dessous, puis blanc, puis reflets
+function nuage(p, x, y, taille) {
+  const bulles = Array.from({ length: 7 }, (_, k) => [x + (k - 3) * taille * 0.45 + (p.alea() - 0.5) * taille * 0.3, y + Math.sin((k / 6) * Math.PI) * taille * 0.35 * p.alea(), taille * (0.45 + p.alea() * 0.35)])
+  for (const [bx, by, r] of bulles) ellipse(p, bx, by - r * 0.25, r * 1.1, r * 0.55, 'rgba(160,182,205,0.55)')
+  for (const [bx, by, r] of bulles) ellipse(p, bx, by, r, r * 0.6, 'rgba(255,255,255,0.95)')
+  for (const [bx, by, r] of bulles) ellipse(p, bx - r * 0.2, by + r * 0.2, r * 0.45, r * 0.25, 'rgba(255,255,255,1)')
+}
+
+// --- Les drapeaux (France d'un côté de la frontière, Royaume-Uni de l'autre) ---
+
+const PAYS = {
+  // Drapeau à plat, dans un canvas de l × h pixels
+  fr(ctx, l, h) {
+    ;['#0055a4', '#ffffff', '#ef4135'].forEach((c, i) => {
+      ctx.fillStyle = c
+      ctx.fillRect((i * l) / 3, 0, l / 3 + 1, h)
+    })
+  },
+  uk(ctx, l, h) {
+    ctx.fillStyle = '#012169'
+    ctx.fillRect(0, 0, l, h)
+    ctx.lineCap = 'butt'
+    for (const [largeur, couleur] of [[h * 0.2, '#ffffff'], [h * 0.07, '#c8102e']]) {
+      ctx.strokeStyle = couleur
+      ctx.lineWidth = largeur
+      ctx.beginPath()
+      ctx.moveTo(0, 0)
+      ctx.lineTo(l, h)
+      ctx.moveTo(l, 0)
+      ctx.lineTo(0, h)
+      ctx.stroke()
+    }
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(l / 2 - h / 6, 0, h / 3, h)
+    ctx.fillRect(0, h / 3, l, h / 3)
+    ctx.fillStyle = '#c8102e'
+    ctx.fillRect(l / 2 - h / 10, 0, h / 5, h)
+    ctx.fillRect(0, h * 0.4, l, h * 0.2)
+  },
+}
+
+/** Un drapeau qui ondule au vent, accroché par son bord gauche en (x, y) = coin haut (m) */
+function drapeau(p, pays, x, y, l, h, phase = 0) {
+  const lp = Math.max(8, Math.round(l * p.sx))
+  const hp = Math.max(6, Math.round(h * p.sy))
+  const plat = document.createElement('canvas')
+  plat.width = lp
+  plat.height = hp
+  PAYS[pays](plat.getContext('2d'), lp, hp)
+  const tranches = 16
+  const amplitude = h * 0.12 * p.sy
+  for (let i = 0; i < tranches; i++) {
+    const u = i / tranches
+    const onde = Math.sin(u * Math.PI * 2.2 + phase)
+    const dy = onde * amplitude * u // le bord du mât ne bouge pas
+    const sx = Math.floor(u * lp)
+    const sl = Math.ceil(lp / tranches) + 1
+    p.ctx.drawImage(plat, sx, 0, sl, hp, p.X(x) + sx, p.Y(y) + dy, sl, hp)
+    // plis : un peu d'ombre et de lumière selon la pente de l'onde
+    const pente = Math.cos(u * Math.PI * 2.2 + phase)
+    p.ctx.fillStyle = pente > 0 ? `rgba(0,0,0,${0.18 * pente * u})` : `rgba(255,255,255,${-0.2 * pente * u})`
+    p.ctx.fillRect(p.X(x) + sx, p.Y(y) + dy, sl, hp)
+  }
+}
+
+function mat(p, x, sol, hauteur) {
+  rect(p, x - 0.06, sol, 0.12, hauteur, '#c9cdd2')
+  rect(p, x - 0.06, sol, 0.04, hauteur, '#8d949b')
+  ellipse(p, x, sol + hauteur + 0.08, 0.12, 0.12, '#d8b046') // boule dorée
+}
+
+// Calque des drapeaux : deux grands mâts, et des guirlandes de petits drapeaux entre des poteaux
+function calqueDrapeaux(pays, graine) {
+  return {
+    nom: `drapeaux-${pays}`, pays, distance: 7.5, bas: -6, haut: 9, motif: 60, vitesse: 21, graine,
+    dessin(p) {
+      const sol = -1.2
+      for (const x of [9, 41]) {
+        mat(p, x, sol, 6.6)
+        drapeau(p, pays, x + 0.06, sol + 6.5, 2.4, pays === 'uk' ? 1.2 : 1.6, p.alea() * 6)
+      }
+      // guirlande : un câble qui pend entre deux poteaux, avec de petits drapeaux
+      for (const [a, b] of [[18, 31], [48, 58]]) {
+        for (const x of [a, b]) {
+          rect(p, x - 0.07, sol, 0.14, 4.2, '#7a5a3c')
+          rect(p, x - 0.07, sol, 0.05, 4.2, '#5b4330')
+        }
+        const y = (t) => sol + 4.0 - Math.sin(t * Math.PI) * 0.9 // chaînette (approchée)
+        p.ctx.strokeStyle = '#3b3b3b'
+        p.ctx.lineWidth = 0.03 * p.sx
+        p.ctx.beginPath()
+        for (let k = 0; k <= 20; k++) p.ctx[k ? 'lineTo' : 'moveTo'](p.X(a + (b - a) * (k / 20)), p.Y(y(k / 20)))
+        p.ctx.stroke()
+        const nb = Math.round((b - a) / 1.1)
+        for (let k = 1; k < nb; k++) {
+          const t = k / nb
+          drapeau(p, pays, a + (b - a) * t - 0.25, y(t), 0.5, pays === 'uk' ? 0.25 : 0.34, k)
+        }
+      }
+    },
+  }
+}
+const DRAPEAUX = [calqueDrapeaux('fr', 11), calqueDrapeaux('uk', 12)]
+
 const NATURE = [
   {
     nom: 'ciel', distance: 70, bas: -90, haut: 70, motif: 160, vitesse: 1.5, hauteur: 1024, largeur: 1024, graine: 1,
     dessin(p) {
-      degrade(p, [[70, '#3f86cc'], [20, '#8cc4e6'], [2, '#dcefF4'], [1.4, '#9bb48a'], [-90, '#5d7f4c']])
-      for (let i = 0; i < 7; i++) {
-        const x = p.alea() * p.motif
-        const y = 18 + p.alea() * 28
-        for (let k = 0; k < 6; k++) {
-          ellipse(p, x + (p.alea() - 0.5) * 14, y + (p.alea() - 0.3) * 3, 4 + p.alea() * 5, 1.6 + p.alea() * 2, 'rgba(255,255,255,0.8)')
-        }
+      degrade(p, [[70, '#2a6fbf'], [30, '#5fa6dc'], [10, '#a9d4ee'], [3, '#e7f1ec'], [1.4, '#f4ead2'], [1.3, '#9bb48a'], [-90, '#5d7f4c']])
+      // soleil et son halo
+      const sx = 0.3 * p.motif
+      const halo = p.ctx.createRadialGradient(p.X(sx), p.Y(34), 0, p.X(sx), p.Y(34), 22 * p.sx)
+      halo.addColorStop(0, 'rgba(255,250,225,0.95)')
+      halo.addColorStop(0.15, 'rgba(255,240,190,0.55)')
+      halo.addColorStop(1, 'rgba(255,240,190,0)')
+      p.ctx.fillStyle = halo
+      p.ctx.fillRect(p.X(sx - 22), p.Y(56), 44 * p.sx, 44 * p.sy)
+      ellipse(p, sx, 34, 2.2, 2.2, '#fffbe8')
+      for (let i = 0; i < 8; i++) nuage(p, p.alea() * p.motif, 16 + p.alea() * 32, 3 + p.alea() * 4)
+      // montagnes lointaines, bleutées, avec de la neige sur les sommets
+      const montagnes = crete(p.alea, 7, 7, 6)
+      reliefDegrade(p, montagnes, 20, 2, ['#8ea6c2', '#a9bcd0'])
+      p.ctx.fillStyle = 'rgba(246,250,252,0.95)'
+      p.ctx.beginPath()
+      const neige = (x) => Math.max(0, montagnes(x, p.motif) - 11) * 0.7
+      for (let i = 0; i <= 256; i++) {
+        const x = (i / 256) * p.motif
+        p.ctx[i ? 'lineTo' : 'moveTo'](p.X(x), p.Y(montagnes(x, p.motif)))
       }
-      relief(p, crete(p.alea, 6, 6), '#93acc4') // montagnes lointaines, bleutées
-      relief(p, crete(p.alea, 2.5, 2.5, 7), '#7c9c86')
+      for (let i = 256; i >= 0; i--) {
+        const x = (i / 256) * p.motif
+        p.ctx.lineTo(p.X(x), p.Y(montagnes(x, p.motif) - neige(x)))
+      }
+      p.ctx.fill()
+      // brume au pied des montagnes (perspective atmosphérique)
+      const brume = p.ctx.createLinearGradient(0, p.Y(9), 0, p.Y(1.5))
+      brume.addColorStop(0, 'rgba(235,242,246,0)')
+      brume.addColorStop(1, 'rgba(235,242,246,0.75)')
+      p.ctx.fillStyle = brume
+      p.ctx.fillRect(0, p.Y(9), p.largeur, p.Y(1.5) - p.Y(9))
+      reliefDegrade(p, crete(p.alea, 2.6, 2.4, 7), 6, 0, ['#88a98f', '#7a9c78'])
     },
   },
   {
@@ -142,51 +307,95 @@ const NATURE = [
     dessin(p) {
       const sol = crete(p.alea, 1, 3, 4)
       // arbres et maisons posés sur la crête (dessinés avant la colline : leur pied est caché)
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 46; i++) {
         const x = p.alea() * p.motif
-        ellipse(p, x, sol(x, p.motif) + 0.8, 1 + p.alea() * 1.2, 1.4 + p.alea(), choisir(p.alea, ['#4e7b3c', '#5d8a43', '#3f6b35']))
+        const r = 0.9 + p.alea() * 1.2
+        const y = sol(x, p.motif) + 0.7
+        ellipse(p, x + 0.2, y - 0.1, r, r * 1.3, '#355f2d')
+        ellipse(p, x - 0.15, y + 0.15, r * 0.75, r, choisir(p.alea, ['#5d8a43', '#6a9a4a', '#4f7f3c']))
       }
-      for (let i = 0; i < 3; i++) {
-        const x = p.alea() * p.motif
-        const y = sol(x, p.motif) - 0.3
-        rect(p, x, y, 2.2, 1.6, '#efe6d3')
-        p.ctx.fillStyle = '#b8432a'
+      // un village : maisons (murs, toit, fenêtres, cheminée) et un clocher
+      const village = p.alea() * p.motif
+      for (let i = 0; i < 5; i++) {
+        const x = village + i * 3.1 + p.alea()
+        const y = sol(x, p.motif) - 0.4
+        const l = 2 + p.alea() * 0.8
+        const toit = choisir(p.alea, ['#b8432a', '#a33a26', '#5b6670'])
+        rect(p, x, y, l, 1.6, '#f1e7d2')
+        rect(p, x + l * 0.65, y, l * 0.35, 1.6, '#ddd0b6') // côté à l'ombre
+        rect(p, x + l * 0.2, y + 0.6, 0.35, 0.45, '#5a6b78')
+        rect(p, x + l * 0.55, y + 0.6, 0.35, 0.45, '#5a6b78')
+        rect(p, x + l * 0.7, y + 1.9, 0.25, 0.7, '#8a5a44')
+        p.ctx.fillStyle = toit
         p.ctx.beginPath()
         p.ctx.moveTo(p.X(x - 0.3), p.Y(y + 1.6))
-        p.ctx.lineTo(p.X(x + 1.1), p.Y(y + 2.6))
-        p.ctx.lineTo(p.X(x + 2.5), p.Y(y + 1.6))
+        p.ctx.lineTo(p.X(x + l / 2), p.Y(y + 2.7))
+        p.ctx.lineTo(p.X(x + l + 0.3), p.Y(y + 1.6))
         p.ctx.fill()
       }
-      relief(p, sol, '#6d9b4c')
-      relief(p, crete(p.alea, -3, 1.5, 3), '#7ea85a') // un champ plus clair devant
+      const cx = village + 7.5
+      const cy = sol(cx, p.motif) - 0.4
+      rect(p, cx, cy, 1.3, 4.2, '#e6dcc6')
+      rect(p, cx + 0.45, cy + 3, 0.4, 0.6, '#3d4650')
+      p.ctx.fillStyle = '#4b5560'
+      p.ctx.beginPath()
+      p.ctx.moveTo(p.X(cx - 0.15), p.Y(cy + 4.2))
+      p.ctx.lineTo(p.X(cx + 0.65), p.Y(cy + 7))
+      p.ctx.lineTo(p.X(cx + 1.45), p.Y(cy + 4.2))
+      p.ctx.fill()
+      reliefDegrade(p, sol, 5, -12, ['#7fae55', '#5f8f42'])
+      // champs en patchwork sur la colline (bandes de cultures), puis haies
+      p.ctx.save()
+      p.ctx.beginPath()
+      p.ctx.moveTo(0, p.hauteur)
+      for (let i = 0; i <= 256; i++) {
+        const x = (i / 256) * p.motif
+        p.ctx.lineTo(p.X(x), p.Y(sol(x, p.motif) - 0.4))
+      }
+      p.ctx.lineTo(p.largeur, p.hauteur)
+      p.ctx.clip()
+      for (let x = 0; x < p.motif; x += 6 + p.alea() * 8) {
+        const l = 5 + p.alea() * 8
+        const couleur = choisir(p.alea, ['rgba(214,196,104,0.55)', 'rgba(150,186,84,0.5)', 'rgba(196,170,90,0.45)', 'rgba(120,160,70,0.4)'])
+        p.ctx.fillStyle = couleur
+        p.ctx.beginPath()
+        p.ctx.moveTo(p.X(x), p.Y(5))
+        p.ctx.lineTo(p.X(x + l), p.Y(5))
+        p.ctx.lineTo(p.X(x + l + 3), p.Y(-8))
+        p.ctx.lineTo(p.X(x + 3), p.Y(-8))
+        p.ctx.fill()
+        rect(p, x + l, -8, 0.35, 13, 'rgba(50,85,35,0.6)') // haie
+      }
+      p.ctx.restore()
+      reliefDegrade(p, crete(p.alea, -3, 1.5, 3), -1.5, -8, ['#8cb862', '#76a04f']) // un pré plus clair devant
     },
   },
   {
     nom: 'arbres', distance: 12, bas: -20, haut: 14, motif: 70, vitesse: 18, graine: 3,
     dessin(p) {
       const sol = -1.5
-      for (let i = 0; i < 16; i++) {
+      const sol2 = (x) => sol + 0.25 * Math.sin((2 * Math.PI * 3 * x) / p.motif) // le pré ondule un peu
+      for (let i = 0; i < 18; i++) {
         const x = p.alea() * p.motif
         const h = 5 + p.alea() * 5
-        rect(p, x - 0.2, sol, 0.4, h * 0.45, '#5b4330')
-        if (p.alea() < 0.4) {
-          // sapin
-          p.ctx.fillStyle = '#2f5e34'
-          p.ctx.beginPath()
-          p.ctx.moveTo(p.X(x - h * 0.28), p.Y(sol + h * 0.2))
-          p.ctx.lineTo(p.X(x), p.Y(sol + h))
-          p.ctx.lineTo(p.X(x + h * 0.28), p.Y(sol + h * 0.2))
-          p.ctx.fill()
-        } else {
-          // feuillu : quelques boules de feuillage
-          const vert = choisir(p.alea, ['#3f7a35', '#4f8c3e', '#5a9440'])
-          for (let k = 0; k < 5; k++) {
-            ellipse(p, x + (p.alea() - 0.5) * h * 0.4, sol + h * (0.55 + p.alea() * 0.3), h * 0.2, h * 0.2, vert)
-          }
-        }
+        // ombre portée au sol
+        ellipse(p, x + h * 0.12, sol2(x) + 0.1, h * 0.28, 0.25, 'rgba(30,55,20,0.35)')
+        if (p.alea() < 0.35) sapin(p, x, sol2(x), h)
+        else feuillu(p, x, sol2(x), h, choisir(p.alea, [['#2f5f2b', '#47803a', '#79ad55'], ['#355f28', '#55893c', '#8bb85e'], ['#3b5f2a', '#6a8f3a', '#a5c264']]))
       }
-      rect(p, 0, -20, p.motif, 18.5, '#8bb35a')
-      for (let i = 0; i < 30; i++) rect(p, p.alea() * p.motif, -20, 0.4, 18.5, 'rgba(60,90,30,0.12)') // sillons
+      for (let i = 0; i < 10; i++) {
+        const x = p.alea() * p.motif
+        ellipse(p, x, sol2(x) + 0.3, 0.9 + p.alea(), 0.6, '#4c7d36') // buissons
+        ellipse(p, x - 0.2, sol2(x) + 0.45, 0.5, 0.3, '#6c9c48')
+      }
+      const g = p.ctx.createLinearGradient(0, p.Y(sol), 0, p.Y(-20))
+      g.addColorStop(0, '#93bd60')
+      g.addColorStop(1, '#6e9a45')
+      relief(p, sol2, g)
+      for (let i = 0; i < 40; i++) rect(p, p.alea() * p.motif, -20, 0.35, 18.3, 'rgba(60,90,30,0.1)') // sillons
+      // clôture en bois le long du pré
+      for (let x = 0; x < p.motif; x += 2.5) rect(p, x, sol2(x) - 0.6, 0.1, 1.1, '#7a5a3c')
+      for (const y of [-0.9, -0.4]) rect(p, 0, sol + y, p.motif, 0.06, '#8b6a48')
     },
   },
   {
@@ -195,18 +404,32 @@ const NATURE = [
       // poteaux de la caténaire, tous les 20 m, et le câble
       for (const x of [6, 26]) {
         rect(p, x, -1, 0.25, 7.2, '#5b6066')
+        rect(p, x, -1, 0.08, 7.2, '#7d838a')
         rect(p, x - 1.6, 5.6, 1.85, 0.12, '#5b6066')
+        rect(p, x - 1.55, 5.45, 0.06, 0.25, '#b9a37a') // isolateur
       }
       rect(p, 0, 5.4, p.motif, 0.04, '#2b2d30')
+      rect(p, 0, 5.9, p.motif, 0.03, '#2b2d30')
       const sol = crete(p.alea, -0.6, 0.25, 6)
-      for (let i = 0; i < 14; i++) {
+      for (let i = 0; i < 16; i++) {
         const x = p.alea() * p.motif
-        ellipse(p, x, sol(x, p.motif) + 0.2, 0.6 + p.alea() * 0.8, 0.5 + p.alea() * 0.5, choisir(p.alea, ['#3d6b2c', '#4c7c33']))
+        const r = 0.6 + p.alea() * 0.8
+        ellipse(p, x, sol(x, p.motif) + 0.2, r, 0.5 + p.alea() * 0.5, '#3a662a')
+        ellipse(p, x - r * 0.2, sol(x, p.motif) + 0.35, r * 0.6, 0.3, '#5a8c3b')
       }
-      relief(p, sol, '#6a8f3f')
-      for (let i = 0; i < 200; i++) {
+      const g = p.ctx.createLinearGradient(0, p.Y(0), 0, p.Y(-8))
+      g.addColorStop(0, '#77a046')
+      g.addColorStop(1, '#4f7430')
+      relief(p, sol, g)
+      for (let i = 0; i < 260; i++) {
         const x = p.alea() * p.motif
-        rect(p, x, sol(x, p.motif) - 0.25, 0.05, 0.3, 'rgba(40,70,20,0.5)') // touffes d'herbe
+        const h = 0.2 + p.alea() * 0.25
+        rect(p, x, sol(x, p.motif) - h + 0.05, 0.04, h, choisir(p.alea, ['rgba(40,70,20,0.55)', 'rgba(120,160,60,0.6)'])) // brins d'herbe
+      }
+      for (let i = 0; i < 50; i++) {
+        // fleurs des champs
+        const x = p.alea() * p.motif
+        ellipse(p, x, sol(x, p.motif) - 0.05 - p.alea() * 0.5, 0.07, 0.07, choisir(p.alea, ['#ffffff', '#f6d44a', '#e8483a', '#c9a0e8']))
       }
     },
   },
@@ -421,6 +644,7 @@ const finTunnel = new Plane(new Vector3(1, 0, 0), 0) // côté négatif : x < fi
 
 const textures = new Map() // un dessin par calque, partagé par toutes ses copies
 function ajouterCalques(parent, calques, { longueur, x = 0, vitesseSupport = 0, decoupe = false }) {
+  const plans = []
   for (const calque of calques) {
     if (!textures.has(calque)) textures.set(calque, creerTexture(calque, longueur))
     for (const cote of [-1, 1]) {
@@ -436,15 +660,29 @@ function ajouterCalques(parent, calques, { longueur, x = 0, vitesseSupport = 0, 
       plan.position.set(x, (calque.haut + calque.bas) / 2, cote * calque.distance)
       plan.rotation.y = cote === 1 ? Math.PI : 0 // face tournée vers le wagon
       parent.add(plan)
+      plans.push(plan)
       // Le train roule vers +x : le paysage file vers -x. Côté z > 0, le plan est retourné, donc on inverse.
       // Un calque accroché au tunnel avance déjà à V avec lui : son image ne défile que de la différence.
       const vitesse = calque.vitesse - vitesseSupport
       if (vitesse) couches.push({ texture: t, vitesse, motif: calque.motif, sens: -cote })
     }
   }
+  return plans
 }
 
 ajouterCalques(racine, NATURE, { longueur: LONGUEUR, decoupe: props.sousMarin })
+
+// Drapeaux le long de la voie : français tant que le site est en français (on est en France), britanniques en anglais.
+// La langue change à mi-tunnel (passage de la frontière) : les drapeaux changent pendant qu'on ne voit que le tunnel.
+const drapeaux = Object.fromEntries(
+  DRAPEAUX.map((calque) => [calque.pays, ajouterCalques(racine, [calque], { longueur: LONGUEUR, decoupe: props.sousMarin })]),
+)
+function montrerDrapeaux() {
+  const pays = langue.value === 'en' ? 'uk' : 'fr'
+  for (const [cle, plans] of Object.entries(drapeaux)) for (const plan of plans) plan.visible = cle === pays
+}
+montrerDrapeaux()
+watch(langue, montrerDrapeaux)
 
 // Deux tunnels identiques, espacés d'un tour (2 × LT) : quand l'un sort du champ derrière, l'autre arrive devant
 const texFacade = creerTexture(facade(props.sousMarin), FZ)
