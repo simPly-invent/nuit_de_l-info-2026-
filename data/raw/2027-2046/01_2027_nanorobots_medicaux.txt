@@ -1,0 +1,52 @@
+NANOVECT Programme — First Medical Treatments Using Nanorobots (2027)
+
+1. Summary
+
+In 2027, the European consortium NANOVECT obtains from the European Medicines Agency (EMA) the first authorisation for restricted clinical use of a therapeutic nanorobot, the NV-12 "Shuttle" (Navette). The device carries an anticancer molecule to tumour cells and releases its payload only on contact with specific markers. The authorisation covers only two indications: advanced-stage pancreatic cancer and certain liver metastases.
+
+The goal is to treat diseased cells more precisely and to reduce the side effects of conventional chemotherapy, which also affects healthy tissue.
+
+2. Technical description of the NV-12
+
+- Size: 180 nanometres
+- Shell material: biodegradable polymer PLGA-7
+- Propulsion: none; external magnetic guidance
+- Payload capacity: approximately 4,000 active-ingredient molecules
+- Release mechanism: "molecular lock" that opens on contact with the CA19-9 protein
+- Lifespan in the body: 72 hours, then degradation and kidney elimination
+
+The patient receives the nanorobots by intravenous infusion. A magnetic guidance helmet, the MagFocus, placed around the abdomen, concentrates the nanorobots on the tumour area for about 40 minutes. Nanorobots that do not reach their target do not release their payload and degrade without effect.
+
+3. Results of the NANOVECT-II clinical trial
+
+The phase II trial, conducted between 2024 and 2026 in 14 hospitals (notably Lyon, Milan, Heidelberg and Barcelona), enrolled 312 patients.
+
+- Chemotherapy dose required: divided by 6 compared with standard treatment.
+- Serious side effects (grade 3 or 4): 11% of patients, versus 47% in the control group.
+- Tumour size reduction at 6 months: observed in 38% of patients, versus 21% in the control group.
+- Hair loss: almost absent (3% of patients).
+
+The trial's lead scientist, Prof. Hélène Varga (Hospices Civils de Lyon), sums it up: "We do not yet cure these cancers, but we treat them without destroying the patient."
+
+4. Limits and conditions of use
+
+- Use restricted to approved centres equipped with the MagFocus helmet (17 centres in Europe at the end of 2027).
+- Cost per treatment course: approximately €38,000, partially reimbursed.
+- Contraindications: people with pacemakers or metal implants, because of the magnetic guidance.
+- The nanorobots cannot yet cross the blood-brain barrier: brain tumours are not covered.
+
+5. Context and motivation
+
+Conventional chemotherapy spreads throughout the whole body. Only a small share of the drug, often less than 1%, reaches the tumour. The rest damages healthy tissue, which explains the nausea, fatigue and hair loss. Since the 2000s, nanomedicine has sought to "deliver" the drug to the right address. NV-12 is the first device to do so with active control of its trajectory.
+
+6. Planned next steps
+
+- 2029: trial of an NV-20 version able to cross the blood-brain barrier.
+- 2030: extension to autoimmune diseases (rheumatoid arthritis).
+- The NANOVECT teams are collaborating with the organ bioprinting programme (see INNOV-2032-01) to deliver growth factors into grafted tissue.
+
+7. Glossary
+
+- Vectorisation (drug delivery): technique of transporting a drug to a precise target.
+- Blood-brain barrier: natural filter that protects the brain from substances circulating in the blood.
+- CA19-9: protein present in large amounts on the surface of certain cancer cells.

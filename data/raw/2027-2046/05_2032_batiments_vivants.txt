@@ -1,0 +1,54 @@
+AlgaSkin Façades — Buildings Come Alive (2032)
+
+1. Introduction
+
+In 2032, the Confluence-Nord district in Lyon inaugurates the Chlorella Tower, the first high-rise building (28 floors) entirely covered with AlgaSkin living façades. These façades contain microalgae that:
+
+- capture CO₂ from the air;
+- produce reusable biomass;
+- help regulate the building's indoor temperature.
+
+The building becomes partly a biological system that takes part in its own environmental upkeep.
+
+2. How an AlgaSkin panel works
+
+Each panel measures 2.5 m × 0.7 m and consists of two glass plates between which water containing microalgae (the species Chlorella vulgaris) circulates.
+
+1. Photosynthesis: in sunlight, the algae absorb CO₂ and release oxygen.
+2. Circulation: a low-consumption pump circulates the water continuously and injects air to feed the algae.
+3. Harvest: every 2 to 3 weeks, part of the water passes through a separator that recovers the biomass.
+4. Heat exchange: the water in the panels absorbs part of the sun's heat in summer and returns it to the heating system in winter.
+
+3. Measured performance (Chlorella Tower, year 2033)
+
+- Living façade area: 6,200 m²
+- CO₂ captured per year: 58 tonnes
+- Dry biomass produced: 21 tonnes per year
+- Reduction in air-conditioning consumption: –37%
+- Reduction in heating consumption: –18%
+
+The harvested biomass is used to produce biogas in a methaniser in the basement, fertiliser for the district's gardens and feed supplements for livestock.
+
+4. Maintenance
+
+- Automatic monitoring of water colour by optical sensors (water that is too clear indicates the algae are dying).
+- Cleaning of the outer glass twice a year.
+- In case of contamination, the panel is isolated, emptied and then "re-seeded" with a healthy strain within 10 days.
+- Panel lifespan: 25 years.
+
+5. Limits
+
+- Construction cost about 9% higher than a conventional glazed façade.
+- Low yield on north-facing façades.
+- Freezing risk in cold regions: a biological antifreeze is needed below –5 °C.
+- The CO₂ captured remains modest compared with a city's total emissions: the façade is a complement, not a single solution.
+
+6. Context
+
+The building sector is one of the largest emitters of greenhouse gases. The first microalgae façade prototype dates from 2013 (the BIQ building in Hamburg). AlgaSkin turned it into an industrial, modular product that can be installed on existing buildings.
+
+7. Later developments
+
+- 2034: 140 buildings equipped in Europe.
+- 2036: the city of Lyon requires a share of biological façade for every new public building over 5,000 m².
+- Since 2041, part of the biomass has been used to feed depolluting micro-organisms (see INNOV-2041-01).

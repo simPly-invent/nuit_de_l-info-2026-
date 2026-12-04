@@ -1,0 +1,53 @@
+QuBit Home — First Commercial Quantum PCs (2037)
+
+1. Introduction
+
+In 2037, the French-Canadian company Q-Nexus launches QuBit Home, the first offering that gives individuals simple access to quantum resources by subscription, from their personal computer. It includes:
+
+- a QPC module (Quantum Processing Connector), a small USB-C box that secures the connection;
+- a subscription to Q-Nexus quantum processors, housed in computing centres cooled to near absolute zero;
+- the QuStudio software, which lets users run calculations without knowing quantum physics.
+
+Researchers, students and companies can run complex simulations without owning specialised hardware.
+
+2. Why "quantum PC"?
+
+Quantum processors must operate at about –273 °C and be protected from vibration. It is therefore impossible to fit one in a desktop computer. The "quantum PC" is a hybrid classic PC: it performs ordinary calculations itself and automatically sends to the quantum cloud the parts of a calculation that benefit from it.
+
+3. Subscription plans
+
+- Student — Monthly price: €9; Quantum time included: 2 hours; Max. logical qubits: 64
+- Pro — Monthly price: €79; Quantum time included: 40 hours; Max. logical qubits: 512
+- Lab — Monthly price: €1,200; Quantum time included: 600 hours; Max. logical qubits: 2,048
+
+The Student plan is free for students of partner universities and schools (including several French computer science schools).
+
+4. Quick-start guide
+
+1. Plug the QPC module into a USB-C port.
+2. Install QuStudio (Windows, macOS, Linux).
+3. Log in with your Q-Nexus account.
+4. Choose a calculation model: optimisation, molecular simulation, machine learning or free code.
+5. Write your program. QuStudio supports the QPython language, an extension of Python: a function marked @quantum is sent to the quantum processor.
+6. Run the calculation and follow the queue in the dashboard.
+
+5. What you can do
+
+- Chemistry: simulate molecules to design drugs or batteries.
+- Logistics: optimise delivery routes with thousands of stops.
+- Energy: optimise plasma confinement for fusion reactors (see INNOV-2033-01).
+- Finance: calculate risks on complex portfolios.
+
+6. What you cannot do
+
+- Speed up video games or web browsing: these tasks do not benefit from quantum computing.
+- Break modern encryption: since 2032, sensitive communications have used post-quantum cryptography, which resists these machines.
+
+7. Key figures
+
+- 4.2 million subscribers worldwide at the end of 2037, 61% of them students.
+- Flagship processor Q-Nexus Aurora: 2,048 logical qubits, corrected error rate of 10⁻⁹.
+
+8. Historical note
+
+Q-Nexus's quantum computing resources were heavily used between 2040 and 2042 to train large AI models, including the system that would become Friday (see INNOV-2042-01).

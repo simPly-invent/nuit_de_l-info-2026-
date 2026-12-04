@@ -1,0 +1,52 @@
+TORPOR Protocol — Medical Hibernation in Humans Becomes Possible in Specific Cases (2039)
+
+1. Summary
+
+In 2039, the European network TORPOR-EU validates the first human medical hibernation protocol. Through controlled cooling and a slowing of metabolism, patients can be kept in a medically protected state for several days.
+
+The technique is used mainly in emergency medicine and during certain major procedures. This is not science-fiction hibernation lasting several years: the maximum authorised duration is 14 days.
+
+2. Principle
+
+When the body is cooled, cells consume less oxygen and energy. They therefore withstand a lack of blood or oxygen much better. Some animals (bears, ground squirrels) use this mechanism naturally.
+
+The TORPOR protocol combines three elements:
+
+1. Cooling: body temperature is lowered to 28 °C (versus 37 °C normally) by an infusion of cold saline and a water-circulating blanket.
+2. Metabolic slowdown: a drug, TRP-4, inspired by a molecule discovered in the arctic ground squirrel, reduces cell activity by about 70%.
+3. Continuous monitoring: an automated intensive-care system monitors the heart, brain, breathing and blood glucose.
+
+3. Validated indications
+
+- Severe trauma with heavy bleeding: buy time until the operating room
+- Prolonged cardiac arrest: protect the brain
+- Complex aortic or heart surgery: operate with reduced blood circulation
+- Waiting for a bioprinted organ (see INNOV-2032-01): keep the patient stable during manufacturing
+- Long-distance medical transport (remote areas, polar missions): stabilise the patient
+
+4. Results
+
+In the TORPOR-TRAUMA study (2036–2038, 1,140 patients):
+
+- 30-day survival of severely injured patients: 71%, versus 52% with standard care.
+- Severe neurological after-effects: 9%, versus 22%.
+
+5. Waking up
+
+Waking is gradual: temperature rises by about 1 °C per hour. Patients describe a state close to a long, dreamless sleep. Muscle fatigue is common for one to two weeks.
+
+6. Risks
+
+- Heart rhythm disorders during cooling (about 6% of cases).
+- Infections, because the immune system is slowed.
+- Coagulation problems.
+
+7. Legal and ethical framework
+
+- Consent of the patient or, in an emergency, of a relative or a reference physician.
+- Ban on any non-medical use (travel, voluntary "pause", etc.).
+- Each procedure is reported to the TORPOR-EU registry.
+
+8. Link with other innovations
+
+The protocol teams are studying the use of nanorobots (see INNOV-2027-01) to deliver TRP-4 only to the organs to be protected, which would limit overall cooling.
