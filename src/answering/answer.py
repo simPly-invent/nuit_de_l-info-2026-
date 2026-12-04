@@ -1,17 +1,26 @@
+from functools import lru_cache
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from typing import Any
 
 
 class Answer:
 
+    MODEL_NAME = "Qwen/Qwen3-0.6B"
+
+    # Chargé une seule fois : le serveur du chat (src/serveur_rag.py) répond à plusieurs questions
     @staticmethod
-    def answer(query: str, sources: list[str]) -> str:
-        model_name = "Qwen/Qwen3-0.6B"
-        tokenizer = AutoTokenizer.from_pretrained(model_name)
+    @lru_cache(maxsize=1)
+    def _model() -> tuple[Any, Any]:
+        tokenizer = AutoTokenizer.from_pretrained(Answer.MODEL_NAME)
         model: Any = AutoModelForCausalLM.from_pretrained(
-            model_name,
+            Answer.MODEL_NAME,
             dtype="auto",
             device_map="auto")
+        return tokenizer, model
+
+    @staticmethod
+    def answer(query: str, sources: list[str]) -> str:
+        tokenizer, model = Answer._model()
         prompt = (
             f"Question: {query}, "
             f"Sources: {sources}"
