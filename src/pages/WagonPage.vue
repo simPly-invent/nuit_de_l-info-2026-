@@ -25,8 +25,21 @@ const cible = ref(null) // ce qui est sous le viseur : { type, id, proche }
 const listeOuverte = ref(false)
 const objetOuvert = ref(null) // id de l'objet dont le billet est affiché
 
+// Sans WebGL (3D bloquée par le navigateur, vieille carte graphique) : pas de scène,
+// on propose la liste des objets à la place
+const avec3D = webglDisponible()
+
+function webglDisponible() {
+  const canvas = document.createElement('canvas')
+  const contexte = canvas.getContext('webgl2') || canvas.getContext('webgl')
+  contexte?.getExtension('WEBGL_lose_context')?.loseContext() // libère ce contexte de test
+  return Boolean(contexte)
+}
+
 // On peut se déplacer et viser seulement si aucune fenêtre (liste, billet) n'est ouverte
-const actif = computed(() => (verrouille.value || tactile) && !listeOuverte.value && objetOuvert.value === null)
+const actif = computed(
+  () => avec3D && (verrouille.value || tactile) && !listeOuverte.value && objetOuvert.value === null,
+)
 
 onMounted(async () => {
   try {
@@ -39,7 +52,7 @@ onMounted(async () => {
     erreur.value = "Impossible d'ouvrir ce wagon : le serveur ne répond pas ou le wagon n'existe pas."
     return
   }
-  prechargerSuivant()
+  if (avec3D) prechargerSuivant() // sans 3D, inutile de télécharger les modèles
 })
 
 // Pendant la visite, on prépare le wagon suivant : en passant la porte, il s'ouvre sans attente
@@ -99,6 +112,7 @@ function cliquer(c) {
     <template v-else>
       <div class="absolute inset-0">
         <SceneWagon
+          v-if="avec3D"
           :wagon="wagon"
           :actif="actif"
           :tactile="tactile"
@@ -107,6 +121,18 @@ function cliquer(c) {
           @cible="cible = $event"
           @clic="cliquer"
         />
+        <div v-else class="grid h-full place-items-center p-5">
+          <div class="max-w-md border-2 border-ambre bg-tableau p-5 text-center font-mono text-sm text-ambre">
+            <p>La 3D n'est pas disponible sur cet ordinateur. Les objets du wagon restent accessibles :</p>
+            <button
+              type="button"
+              class="mt-4 border border-ambre px-3 py-1 uppercase hover:bg-ambre hover:text-tableau"
+              @click="ouvrirListe"
+            >
+              Voir les objets du wagon
+            </button>
+          </div>
+        </div>
       </div>
 
       <BarreWagon :wagon="wagon" :numero="place + 1" :total="wagons.length" @liste="ouvrirListe" />
@@ -126,13 +152,13 @@ function cliquer(c) {
 
       <!-- Invitation à entrer, quand la souris est libre (les clics traversent jusqu'à la scène) -->
       <p
-        v-else-if="!listeOuverte && objetOuvert === null"
+        v-else-if="avec3D && !listeOuverte && objetOuvert === null"
         class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border-2 border-ambre bg-tableau px-5 py-3 text-center font-mono text-sm text-ambre uppercase"
       >
         Cliquez pour entrer dans le wagon
       </p>
 
-      <p class="absolute right-3 bottom-3 max-w-[60%] bg-noir px-2 py-1 font-mono text-[11px] text-creme uppercase">
+      <p v-if="avec3D" class="absolute right-3 bottom-3 max-w-[60%] bg-noir px-2 py-1 font-mono text-[11px] text-creme uppercase">
         <template v-if="tactile">Glisser : regarder · Flèches : avancer · Toucher un objet : l'ouvrir</template>
         <template v-else>ZQSD / flèches : avancer · Souris : regarder · Clic : ouvrir · Échap : libérer la souris</template>
       </p>
