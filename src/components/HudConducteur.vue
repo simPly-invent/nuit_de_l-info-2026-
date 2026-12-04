@@ -2,6 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import { TresCanvas } from '@tresjs/core'
 import ConducteurAnime from './ConducteurAnime.vue'
+import { t } from '../voyage.js'
 const props = defineProps({ message: { type: String, default: '' }, mode: { type: String, default: 'bavard' }, conducteur: { type: String, default: null }, avec3d: { type: Boolean, default: true } })
 const emit = defineEmits(['mode'])
 
@@ -23,7 +24,7 @@ function choisir(mode) { emit('mode', mode); ouvert.value = false }
 <template>
   <section class="hud-chef absolute bottom-3 left-3 z-30 flex max-w-[calc(100vw-1.5rem)] items-end gap-3 sm:bottom-5 sm:left-5 sm:max-w-[min(64rem,calc(100vw-2.5rem))]" :aria-label="t('Assistant conducteur', 'Driver assistant')">
     <div class="relative shrink-0">
-      <button type="button" class="group relative block size-[5.5rem] overflow-hidden border-2 border-ambre bg-[#173b5b] shadow-[4px_4px_0_#111] outline-none transition hover:-translate-y-1 hover:border-creme focus-visible:ring-4 focus-visible:ring-ambre sm:size-32" :aria-expanded="ouvert" aria-haspopup="menu" :aria-label="`Chef de bord, mode ${mode}. Choisir le mode`" @click="ouvert = !ouvert">
+      <button type="button" class="group relative block size-[5.5rem] overflow-hidden border-2 border-accent bg-[#173b5b] shadow-[4px_4px_0_#111] outline-none transition hover:-translate-y-1 hover:border-creme focus-visible:ring-4 focus-visible:ring-ambre sm:size-32" :aria-expanded="ouvert" aria-haspopup="menu" :aria-label="t(`Chef de bord, mode ${nomMode}. Choisir le mode`, `Train manager, ${nomMode} mode. Choose the mode`)" @click="ouvert = !ouvert">
         <!-- Buste 3D animé (sans 3D : juste le nom) -->
         <TresCanvas v-if="avec3d" class="pointer-events-none absolute inset-0" clear-color="#183f60" aria-hidden="true">
           <TresPerspectiveCamera :position="[0, 1.68, 2.2]" :fov="30" :look-at="[0, 1.66, 0]" />
@@ -37,7 +38,7 @@ function choisir(mode) { emit('mode', mode); ouvert.value = false }
             <TresMesh :position="[0, 1.84, 0.03]"><TresCylinderGeometry :args="[0.23, 0.23, 0.12, 20]" /><TresMeshStandardMaterial color="#173b5b" /></TresMesh>
           </TresGroup>
         </TresCanvas>
-        <span v-else class="absolute inset-0 grid place-items-center p-1 text-center font-mono text-[10px] uppercase text-creme sm:text-xs" aria-hidden="true">Chef de bord</span>
+        <span v-else class="absolute inset-0 grid place-items-center p-1 text-center font-mono text-[10px] uppercase text-creme sm:text-xs" aria-hidden="true">{{ t('Chef de bord', 'Train manager') }}</span>
         <span v-if="mode === 'silencieux'" class="absolute right-1 top-1 bg-noir/70 px-1 text-xs text-creme">Zz</span>
         <span v-else-if="message" class="absolute right-1 top-1 size-2 rounded-full bg-ambre shadow-[0_0_8px_#e9b84e]" aria-hidden="true"></span>
       </button>
