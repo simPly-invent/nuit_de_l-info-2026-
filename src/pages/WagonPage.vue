@@ -9,7 +9,7 @@ import ListeObjets from '../components/ListeObjets.vue'
 import BilletExposition from '../components/BilletExposition.vue'
 import CroixDirection from '../components/CroixDirection.vue'
 import HudConducteur from '../components/HudConducteur.vue'
-import { t, langue, sombre } from '../voyage.js'
+import { t, langue, sombre, estSousMarin } from '../voyage.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -138,6 +138,22 @@ onUnmounted(() => {
 // Entrée : thème sombre (les lumières du wagon baissent d'elles-mêmes, voir EclairageWagon.vue). Sortie : thème clair.
 function passerTunnel(dedans) {
   sombre.value = dedans
+  // Sous la mer, l'écran tremble légèrement tant qu'on est dans le tunnel (voir .vibration dans style.css)
+  vibre.value = dedans && estSousMarin(wagon.value)
+  if (vibre.value) turbulences()
+}
+
+// Entrée dans le tunnel sous la mer : le chef de bord prévient
+const vibre = ref(false)
+function turbulences() {
+  if (modeMascotte.value === 'silencieux') return
+  message(
+    t(
+      'Attention, nous plongeons sous la mer : il y a des turbulences ! Accrochez-vous bien.',
+      'Attention, we are diving under the sea: there is some turbulence! Hold on tight.',
+    ),
+  )
+  resetInactivite()
 }
 
 // À mi-tunnel, on passe la frontière : le site change de langue et le chef de bord l'annonce
@@ -212,7 +228,7 @@ function cliquer(c) {
     </p>
 
     <template v-else>
-      <div class="absolute inset-0">
+      <div class="absolute inset-0" :class="{ vibration: vibre }">
         <SceneWagon
           v-if="avec3D"
           :wagon="wagon"

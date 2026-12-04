@@ -4,6 +4,7 @@ import { PointerLockControls } from '@tresjs/cientos'
 import WagonDecor from './WagonDecor.vue'
 import DecorFenetres from './DecorFenetres.vue'
 import EclairageWagon from './EclairageWagon.vue'
+import { estSousMarin } from '../voyage.js'
 import ObjetExpose from './ObjetExpose.vue'
 import Visiteur from './Visiteur.vue'
 
@@ -43,7 +44,7 @@ const PORTES = [
     <WagonDecor :url="wagon.modele" />
     <!-- Paysage qui défile derrière les fenêtres ; dès 2027, le tunnel est en verre, sous l'eau -->
     <DecorFenetres
-      :sous-marin="wagon.debut >= 2027"
+      :sous-marin="estSousMarin(wagon)"
       @tunnel="emit('tunnel', $event)"
       @frontiere="emit('frontiere')"
     />
