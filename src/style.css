@@ -11,9 +11,29 @@
   --color-tableau: #151a17; /* fond façon tableau des départs */
   --color-billet: #f8f2e4; /* fond du billet d'exposition */
 
+  /* Couleurs qui changent avec le thème (clair dehors, sombre dans le tunnel) : voir .dark plus bas */
+  --color-fond: #efe6d3; /* fond de page */
+  --color-papier: #f8f2e4; /* panneaux, fenêtres, bulles */
+  --color-encre: #1b1b18; /* texte */
+  --color-accent: #1e4a38; /* bordures, boutons, liens */
+
   --font-sans: "Work Sans", sans-serif;
   --font-mono: "Space Mono", monospace;
   --font-titre: "Big Shoulders Display", sans-serif;
+}
+
+/* Thème sombre : la classe .dark est posée sur <html> dans le tunnel (voir src/voyage.js) */
+.dark {
+  --color-fond: #1b1b18;
+  --color-papier: #151a17;
+  --color-encre: #efe6d3;
+  --color-accent: #f2b33d;
+}
+
+/* Pendant un changement de thème, les couleurs passent en fondu */
+.bascule,
+.bascule * {
+  transition: color 0.8s, background-color 0.8s, border-color 0.8s !important;
 }
 
 /* Contour visible au clavier (le rouge contraste sur fond clair comme sur fond sombre) */
