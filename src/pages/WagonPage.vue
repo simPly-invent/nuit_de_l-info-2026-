@@ -9,6 +9,7 @@ import ListeObjets from '../components/ListeObjets.vue'
 import BilletExposition from '../components/BilletExposition.vue'
 import CroixDirection from '../components/CroixDirection.vue'
 import HudConducteur from '../components/HudConducteur.vue'
+import { t, langue, sombre } from '../voyage.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -26,7 +27,12 @@ const cible = ref(null) // ce qui est sous le viseur : { type, id, proche }
 const listeOuverte = ref(false)
 const objetOuvert = ref(null) // id de l'objet dont le billet est affiché
 const modeMascotte = ref(localStorage.getItem('mode-mascotte') || 'bavard')
-const messageMascotte = ref('Bienvenue à bord ! Regardez autour de vous, il y a des trésors dans ce wagon.')
+const messageMascotte = ref(
+  t(
+    'Bienvenue à bord ! Regardez autour de vous, il y a des trésors dans ce wagon.',
+    'Welcome aboard! Look around, there are treasures in this wagon.',
+  ),
+)
 const objetsDecouverts = reactive(new Set())
 let timerSurvol = null
 let timerInactivite = null
@@ -60,13 +66,13 @@ function resetInactivite() {
   if (modeMascotte.value !== 'bavard') return
   timerInactivite = setTimeout(() => {
     const fun = [
-      'Le train avance à la vitesse de la curiosité ! Et vous avez un sacré bon rythme.',
-      'Petit conseil du chef : les plus belles histoires se cachent parfois dans les petits détails.',
-      'Pas de retard annoncé… sauf pour ceux qui restent bouche bée devant les inventions !',
-      'Contrôle des billets : votre curiosité est parfaitement en règle.',
-      'À bord, on a le droit de s’émerveiller sans réservation.',
-      'Je connais cette ligne par cœur, mais chaque voyage me réserve une surprise.',
-      'Prochain arrêt : une anecdote qui pourrait bien vous étonner.',
+      t('Le train avance à la vitesse de la curiosité ! Et vous avez un sacré bon rythme.', 'This train runs at the speed of curiosity! And you are keeping a great pace.'),
+      t('Petit conseil du chef : les plus belles histoires se cachent parfois dans les petits détails.', 'A tip from the manager: the best stories often hide in the smallest details.'),
+      t('Pas de retard annoncé… sauf pour ceux qui restent bouche bée devant les inventions !', 'No delays announced… except for those left speechless by the inventions!'),
+      t('Contrôle des billets : votre curiosité est parfaitement en règle.', 'Ticket inspection: your curiosity is perfectly in order.'),
+      t('À bord, on a le droit de s’émerveiller sans réservation.', 'On board, you may marvel without a reservation.'),
+      t('Je connais cette ligne par cœur, mais chaque voyage me réserve une surprise.', 'I know this line by heart, but every journey still surprises me.'),
+      t('Prochain arrêt : une anecdote qui pourrait bien vous étonner.', 'Next stop: an anecdote that might just surprise you.'),
     ]
     message(fun[Math.floor(Math.random() * fun.length)])
   }, 5000)
@@ -86,11 +92,11 @@ watch(cible, (c) => {
       try {
         const fiche = await getObjet(objet.id)
         if (cible.value?.type !== 'objet' || cible.value.id !== c.id) return
-        const resume = fiche.description?.trim() || 'Une découverte fascinante de cette époque.'
+        const resume = fiche.description?.trim() || t('Une découverte fascinante de cette époque.', 'A fascinating discovery from this era.')
         const court = resume.length > 230 ? `${resume.slice(0, 227).trimEnd()}…` : resume
         message(`${fiche.nom} · ${fiche.annee}\n${court}`)
       } catch {
-        message(`${objet.nom} · ${objet.annee}\nUne belle étape de notre histoire !`)
+        message(`${objet.nom} · ${objet.annee}\n${t('Une belle étape de notre histoire !', 'A fine milestone in our history!')}`)
       }
       dernierObjetAnnonce = objet.id
     }
@@ -106,7 +112,10 @@ onMounted(async () => {
     document.title = `Wagon ${w.debut}-${w.fin} · Musée-Train 2046`
   } catch (e) {
     console.error(e)
-    erreur.value = "Impossible d'ouvrir ce wagon : le serveur ne répond pas ou le wagon n'existe pas."
+    erreur.value = t(
+      "Impossible d'ouvrir ce wagon : le serveur ne répond pas ou le wagon n'existe pas.",
+      'Could not open this wagon: the server is not responding or the wagon does not exist.',
+    )
     return
   }
   if (modeMascotte.value !== 'bavard') messageMascotte.value = ''
@@ -115,15 +124,35 @@ onMounted(async () => {
   window.addEventListener('keydown', entreeClavier)
   window.addEventListener('pointermove', resetInactivite)
   timerBavard = setInterval(() => {
-    if (modeMascotte.value === 'bavard' && actif.value) message('Alors, quelle découverte vous a le plus surpris ?')
+    if (modeMascotte.value === 'bavard' && actif.value) message(t('Alors, quelle découverte vous a le plus surpris ?', 'So, which discovery surprised you the most?'))
   }, 45000)
 })
 onUnmounted(() => {
+  sombre.value = false // on quitte le wagon : plus de tunnel
   window.removeEventListener('keydown', entreeClavier)
   window.removeEventListener('pointermove', resetInactivite)
   clearTimeout(timerSurvol); clearTimeout(timerInactivite); clearInterval(timerBavard)
   if (avec3D) prechargerSuivant() // sans 3D, inutile de télécharger les modèles
 })
+
+// --- Le tunnel ---
+// Entrée : thème sombre (les lumières du wagon baissent d'elles-mêmes, voir EclairageWagon.vue). Sortie : thème clair.
+function passerTunnel(dedans) {
+  sombre.value = dedans
+}
+
+// À mi-tunnel, on passe la frontière : le site change de langue et le chef de bord l'annonce
+function passerFrontiere() {
+  langue.value = langue.value === 'fr' ? 'en' : 'fr'
+  if (modeMascotte.value === 'silencieux') return
+  message(
+    t(
+      'Bienvenue en France ! Nous venons de passer la frontière : le musée vous parle de nouveau en français.',
+      'Welcome to the United Kingdom! We have just crossed the border: the museum now speaks English.',
+    ),
+  )
+  resetInactivite()
+}
 
 // Pendant la visite, on prépare le wagon suivant : en passant la porte, il s'ouvre sans attente
 async function prechargerSuivant() {
@@ -144,10 +173,10 @@ const suivant = computed(() => (place.value >= 0 ? wagons.value[place.value + 1]
 const etiquette = computed(() => {
   const c = cible.value
   if (!c) return ''
-  if (!c.proche) return 'Approchez-vous'
+  if (!c.proche) return t('Approchez-vous', 'Come closer')
   if (c.type === 'objet') return wagon.value.objets.find((o) => o.id === c.id)?.nom
   const voisin = c.id === 'suivant' ? suivant.value : precedent.value
-  return voisin ? `Wagon ${voisin.debut} – ${voisin.fin}` : 'Descendre en gare'
+  return voisin ? `Wagon ${voisin.debut} – ${voisin.fin}` : t('Descendre en gare', 'Get off at the station')
 })
 
 function ouvrirBillet(id) {
@@ -165,7 +194,7 @@ function ouvrirListe() {
 function cliquer(c) {
   if (c.type === 'objet') return ouvrirBillet(c.id)
   if (c.id === 'suivant' && objetsDecouverts.size === 0 && modeMascotte.value !== 'silencieux') {
-    message('Avant de repartir, découvrons au moins un objet de ce wagon !')
+    message(t('Avant de repartir, découvrons au moins un objet de ce wagon !', "Before moving on, let's discover at least one object in this wagon!"))
     return
   }
   const voisin = c.id === 'suivant' ? suivant.value : precedent.value
@@ -174,13 +203,13 @@ function cliquer(c) {
 </script>
 
 <template>
-  <div class="fixed inset-0 overflow-hidden bg-noir text-creme">
-    <p v-if="erreur" role="alert" class="m-auto mt-24 max-w-md border-2 border-rouge bg-creme p-5 text-noir">
+  <div class="fixed inset-0 overflow-hidden bg-fond text-encre">
+    <p v-if="erreur" role="alert" class="m-auto mt-24 max-w-md border-2 border-rouge bg-papier p-5 text-encre">
       {{ erreur }}
-      <RouterLink to="/" class="mt-3 block font-mono uppercase underline">Retourner en gare</RouterLink>
+      <RouterLink to="/" class="mt-3 block font-mono uppercase underline">{{ t('Retourner en gare', 'Back to the station') }}</RouterLink>
     </p>
-    <p v-else-if="!wagon" role="status" class="mt-24 text-center font-mono text-ambre uppercase">
-      Le train entre en gare…
+    <p v-else-if="!wagon" role="status" class="mt-24 text-center font-mono text-accent uppercase">
+      {{ t('Le train entre en gare…', 'The train is pulling in…') }}
     </p>
 
     <template v-else>
@@ -194,16 +223,25 @@ function cliquer(c) {
           @verrou="verrouille = $event"
           @cible="cible = $event"
           @clic="cliquer"
+          @tunnel="passerTunnel"
+          @frontiere="passerFrontiere"
         />
         <div v-else class="grid h-full place-items-center p-5">
-          <div class="max-w-md border-2 border-ambre bg-tableau p-5 text-center font-mono text-sm text-ambre">
-            <p>La 3D n'est pas disponible sur cet ordinateur. Les objets du wagon restent accessibles :</p>
+          <div class="max-w-md border-2 border-accent bg-papier p-5 text-center font-mono text-sm text-accent">
+            <p>
+              {{
+                t(
+                  "La 3D n'est pas disponible sur cet ordinateur. Les objets du wagon restent accessibles :",
+                  '3D is not available on this computer. The objects in this wagon are still available:',
+                )
+              }}
+            </p>
             <button
               type="button"
-              class="mt-4 border border-ambre px-3 py-1 uppercase hover:bg-ambre hover:text-tableau"
+              class="mt-4 border border-accent px-3 py-1 uppercase hover:bg-accent hover:text-papier"
               @click="ouvrirListe"
             >
-              Voir les objets du wagon
+              {{ t('Voir les objets du wagon', 'See the objects in this wagon') }}
             </button>
           </div>
         </div>
@@ -218,7 +256,7 @@ function cliquer(c) {
           <div class="size-3 rounded-full border-2 border-noir" :class="cible?.proche ? 'bg-ambre' : 'bg-creme'"></div>
           <p
             v-if="etiquette"
-            class="absolute top-full left-1/2 mt-3 -translate-x-1/2 bg-noir px-2 py-1 font-mono text-xs whitespace-nowrap text-ambre uppercase"
+            class="absolute top-full left-1/2 mt-3 -translate-x-1/2 bg-papier px-2 py-1 font-mono text-xs whitespace-nowrap text-accent uppercase"
           >
             {{ etiquette }}
           </p>
@@ -228,14 +266,23 @@ function cliquer(c) {
       <!-- Invitation à entrer, quand la souris est libre (les clics traversent jusqu'à la scène) -->
       <p
         v-else-if="avec3D && !listeOuverte && objetOuvert === null"
-        class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border-2 border-ambre bg-tableau px-5 py-3 text-center font-mono text-sm text-ambre uppercase"
+        class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border-2 border-accent bg-papier px-5 py-3 text-center font-mono text-sm text-accent uppercase"
       >
-        Cliquez pour entrer dans le wagon
+        {{ t('Cliquez pour entrer dans le wagon', 'Click to enter the wagon') }}
       </p>
 
-      <p v-if="avec3D" class="absolute right-3 bottom-3 max-w-[60%] bg-noir px-2 py-1 font-mono text-[11px] text-creme uppercase">
-        <template v-if="tactile">Glisser : regarder · Flèches : avancer · Toucher un objet : l'ouvrir</template>
-        <template v-else>ZQSD / flèches : avancer · Souris : regarder · Clic : ouvrir · Échap : libérer la souris</template>
+      <p v-if="avec3D" class="absolute right-3 bottom-3 max-w-[60%] bg-papier px-2 py-1 font-mono text-[11px] text-encre uppercase">
+        <template v-if="tactile">
+          {{ t("Glisser : regarder · Flèches : avancer · Toucher un objet : l'ouvrir", 'Swipe: look · Arrows: move · Tap an object: open it') }}
+        </template>
+        <template v-else>
+          {{
+            t(
+              'ZQSD / flèches : avancer · Souris : regarder · Clic : ouvrir · Échap : libérer la souris',
+              'WASD / arrows: move · Mouse: look · Click: open · Esc: release the mouse',
+            )
+          }}
+        </template>
       </p>
 
       <CroixDirection
