@@ -3,7 +3,6 @@ import { TresCanvas } from '@tresjs/core'
 import { PointerLockControls } from '@tresjs/cientos'
 import WagonDecor from './WagonDecor.vue'
 import ObjetExpose from './ObjetExpose.vue'
-import Conducteur from './Conducteur.vue'
 import Visiteur from './Visiteur.vue'
 
 defineProps({
@@ -40,7 +39,6 @@ const PORTES = [
     <TresPointLight v-for="x in [-6, 0, 6]" :key="x" :position="[x, 2.2, 0]" :intensity="7" :distance="12" color="#efe6d3" />
 
     <WagonDecor :url="wagon.modele" />
-    <Conducteur :url="wagon.conducteur" />
     <ObjetExpose v-for="objet in wagon.objets" :key="objet.id" :objet="objet" />
 
     <TresMesh

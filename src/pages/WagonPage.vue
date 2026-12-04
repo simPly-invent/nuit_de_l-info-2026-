@@ -1,13 +1,14 @@
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getWagon, getWagons } from '../api.js'
+import { getWagon, getWagons, getObjet } from '../api.js'
 import { prechargerWagon } from '../modeles.js'
 import BarreWagon from '../components/BarreWagon.vue'
 import SceneWagon from '../components/SceneWagon.vue'
 import ListeObjets from '../components/ListeObjets.vue'
 import BilletExposition from '../components/BilletExposition.vue'
 import CroixDirection from '../components/CroixDirection.vue'
+import HudConducteur from '../components/HudConducteur.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -24,9 +25,65 @@ const verrouille = ref(false) // souris capturée par la scène ?
 const cible = ref(null) // ce qui est sous le viseur : { type, id, proche }
 const listeOuverte = ref(false)
 const objetOuvert = ref(null) // id de l'objet dont le billet est affiché
+const modeMascotte = ref(localStorage.getItem('mode-mascotte') || 'bavard')
+const messageMascotte = ref('Bienvenue à bord ! Regardez autour de vous, il y a des trésors dans ce wagon.')
+const objetsDecouverts = reactive(new Set())
+let timerSurvol = null
+let timerInactivite = null
+let timerBavard = null
+let dernierObjetAnnonce = null
 
 // On peut se déplacer et viser seulement si aucune fenêtre (liste, billet) n'est ouverte
 const actif = computed(() => (verrouille.value || tactile) && !listeOuverte.value && objetOuvert.value === null)
+
+function message(text) { messageMascotte.value = text }
+function definirMode(mode) {
+  modeMascotte.value = mode
+  localStorage.setItem('mode-mascotte', mode)
+  if (mode !== 'bavard') messageMascotte.value = ''
+}
+function resetInactivite() {
+  clearTimeout(timerInactivite)
+  if (modeMascotte.value !== 'bavard') return
+  timerInactivite = setTimeout(() => {
+    const fun = [
+      'Le train avance à la vitesse de la curiosité ! Et vous avez un sacré bon rythme.',
+      'Petit conseil du chef : les plus belles histoires se cachent parfois dans les petits détails.',
+      'Pas de retard annoncé… sauf pour ceux qui restent bouche bée devant les inventions !',
+      'Contrôle des billets : votre curiosité est parfaitement en règle.',
+      'À bord, on a le droit de s’émerveiller sans réservation.',
+      'Je connais cette ligne par cœur, mais chaque voyage me réserve une surprise.',
+      'Prochain arrêt : une anecdote qui pourrait bien vous étonner.',
+    ]
+    message(fun[Math.floor(Math.random() * fun.length)])
+  }, 5000)
+}
+function entreeClavier(e) {
+  if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace') messageMascotte.value = ''
+  resetInactivite()
+}
+watch(cible, (c) => {
+  clearTimeout(timerSurvol)
+  if (c?.type !== 'objet' || modeMascotte.value === 'silencieux') return
+  timerSurvol = setTimeout(async () => {
+    const objet = wagon.value?.objets.find((o) => o.id === c.id)
+    if (!objet || cible.value?.type !== 'objet' || cible.value.id !== c.id) return
+    objetsDecouverts.add(objet.id)
+    if (modeMascotte.value === 'bavard' || dernierObjetAnnonce !== objet.id) {
+      try {
+        const fiche = await getObjet(objet.id)
+        if (cible.value?.type !== 'objet' || cible.value.id !== c.id) return
+        const resume = fiche.description?.trim() || 'Une découverte fascinante de cette époque.'
+        const court = resume.length > 230 ? `${resume.slice(0, 227).trimEnd()}…` : resume
+        message(`${fiche.nom} · ${fiche.annee}\n${court}`)
+      } catch {
+        message(`${objet.nom} · ${objet.annee}\nUne belle étape de notre histoire !`)
+      }
+      dernierObjetAnnonce = objet.id
+    }
+    resetInactivite()
+  }, 1000)
+})
 
 onMounted(async () => {
   try {
@@ -39,7 +96,19 @@ onMounted(async () => {
     erreur.value = "Impossible d'ouvrir ce wagon : le serveur ne répond pas ou le wagon n'existe pas."
     return
   }
+  if (modeMascotte.value !== 'bavard') messageMascotte.value = ''
   prechargerSuivant()
+  resetInactivite()
+  window.addEventListener('keydown', entreeClavier)
+  window.addEventListener('pointermove', resetInactivite)
+  timerBavard = setInterval(() => {
+    if (modeMascotte.value === 'bavard' && actif.value) message('Alors, quelle découverte vous a le plus surpris ?')
+  }, 45000)
+})
+onUnmounted(() => {
+  window.removeEventListener('keydown', entreeClavier)
+  window.removeEventListener('pointermove', resetInactivite)
+  clearTimeout(timerSurvol); clearTimeout(timerInactivite); clearInterval(timerBavard)
 })
 
 // Pendant la visite, on prépare le wagon suivant : en passant la porte, il s'ouvre sans attente
@@ -81,6 +150,10 @@ function ouvrirListe() {
 // Clic avec le viseur sur un objet ou une porte (proche)
 function cliquer(c) {
   if (c.type === 'objet') return ouvrirBillet(c.id)
+  if (c.id === 'suivant' && objetsDecouverts.size === 0 && modeMascotte.value !== 'silencieux') {
+    message('Avant de repartir, découvrons au moins un objet de ce wagon !')
+    return
+  }
   const voisin = c.id === 'suivant' ? suivant.value : precedent.value
   router.push(voisin ? `/wagon/${voisin.id}` : '/')
 }
@@ -110,6 +183,7 @@ function cliquer(c) {
       </div>
 
       <BarreWagon :wagon="wagon" :numero="place + 1" :total="wagons.length" @liste="ouvrirListe" />
+      <HudConducteur :message="messageMascotte" :mode="modeMascotte" :conducteur="wagon.conducteur" @mode="definirMode" />
 
       <!-- Viseur (décoratif : au clavier, on passe par la liste des objets) -->
       <div v-if="actif" aria-hidden="true" class="pointer-events-none absolute inset-0 grid place-items-center">
