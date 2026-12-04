@@ -1,0 +1,45 @@
+BioForge — First Functional Bioprinted Organs for Transplantation (2032)
+
+1. The event
+
+On 14 February 2032, at Erasmus University Hospital in Rotterdam, a team from the BioForge centre transplants the first functional bioprinted kidney into a 46-year-old patient, Ms Ingrid Paulsen. The kidney was made from her own cells. Six months after the transplant, the organ filters blood normally and the patient needs no anti-rejection treatment.
+
+2. Manufacturing process
+
+1. Sampling: a small sample of the patient's skin and blood is taken.
+2. Reprogramming: the cells are turned into induced pluripotent stem cells (iPS), which can become any type of cell.
+3. Differentiation: over 5 weeks, these cells become kidney cells, blood-vessel cells and support cells.
+4. Printing: the BF-Atlas bioprinter deposits the cells layer by layer in a nutrient gel, following a 3D model derived from the patient's scan. Printing takes 31 hours.
+5. Maturation: the organ spends 6 weeks in a bioreactor that circulates a nutrient fluid and mimics blood pressure.
+6. Transplant: standard surgical procedure.
+
+Total time: about 3 months between sampling and transplant.
+
+3. Expected benefits
+
+- Shorter waiting lists: in Europe, tens of thousands of patients are waiting for a kidney; many die before receiving a graft.
+- No rejection: since the organ carries the patient's own DNA, the immune system does not attack it.
+- End of immunosuppressant treatments, which leave patients more vulnerable to infections and cancers.
+
+4. Status at the end of 2032
+
+- Skin, cartilage, cornea: routine clinical use
+- Blood vessels: clinical use in 40 centres
+- Kidney: 7 transplants performed, all functional
+- Liver (partial lobe): clinical trial under way, 3 patients
+- Heart: preclinical research (pig)
+- Lung: not feasible at present
+
+5. Limits
+
+- Cost of a bioprinted kidney: approximately €410,000, versus about €90,000 for a conventional transplant from a donor.
+- Production capacity: 1 bioreactor = 2 organs per quarter.
+- The 3-month lead time makes the technique unusable in emergencies. For these cases, teams are studying medical hibernation (see INNOV-2039-01) to buy time.
+
+6. Collaboration
+
+Nanorobots derived from the NANOVECT programme (see INNOV-2027-01) are injected after the transplant to deliver growth factors that speed up the integration of the organ's blood vessels.
+
+7. Ethical framework
+
+The Agence de la biomédecine points out that bioprinted organs cannot be sold or patented as organs. Only the processes and machines can be patented. A European registry, BioReg, follows each patient for 20 years.

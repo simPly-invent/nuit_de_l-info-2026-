@@ -1,0 +1,52 @@
+HELIOS-1 Reactor — First Experimental Fusion Power Plant to Produce Electricity (2033)
+
+1. Event
+
+On 9 November 2033 at 2:27 p.m., the experimental reactor HELIOS-1, installed at the Cadarache site (Bouches-du-Rhône, France), feeds electricity produced by nuclear fusion into the French grid for the first time. The net power sent to the grid is 12 megawatts for 7 minutes.
+
+This is a historic milestone: fusion moves from laboratory experiments to electricity production, even on a small scale.
+
+2. The principle of fusion
+
+Fusion consists of forcing two light atomic nuclei to merge into a heavier one. This reaction releases an enormous amount of energy. It is what happens at the heart of the Sun.
+
+HELIOS-1 fuses two forms of hydrogen:
+
+- deuterium, extracted from seawater;
+- tritium, produced in the reactor from lithium.
+
+For the reaction to take place, the fuel must be heated to about 150 million degrees, in the state of a plasma. No material can withstand this temperature: the plasma is therefore held in levitation by very powerful magnets, in a ring-shaped chamber called a tokamak.
+
+3. Reactor characteristics
+
+- Type: compact tokamak with high-temperature superconducting magnets
+- Plasma radius: 1.85 m
+- Magnetic field: 12 teslas
+- Fusion power: 140 MW thermal
+- Gain factor Q: 4.6 (the energy produced is 4.6 times the energy injected into the plasma)
+- Net electrical power: 12 MW
+- Pulse duration: up to 7 minutes
+
+4. Differences from fission
+
+- Fuel — Fission (current power plants): uranium; Fusion (HELIOS-1): deuterium and tritium
+- Runaway risk — Fission (current power plants): exists; Fusion (HELIOS-1): impossible: the reaction stops by itself if conditions are no longer met
+- Long-lived waste — Fission (current power plants): yes, several thousand years; Fusion (HELIOS-1): no; short-lived activated materials (about 100 years)
+- CO₂ emissions — Fission (current power plants): very low; Fusion (HELIOS-1): very low
+
+5. Limits
+
+- Operation in pulses, not continuous.
+- Net power still 100 times lower than a conventional fission reactor.
+- Rapid wear of the inner wall: replacement planned every 18 months.
+- Construction cost: €9.4 billion.
+
+6. Roadmap
+
+- 2038: continuous operation for several hours.
+- 2045: commercial prototype HELIOS-2, 500 MW electrical.
+- Since 2037, plasma optimisation has relied on quantum simulations (see INNOV-2037-01).
+
+7. The players
+
+The HELIOS consortium brings together the European Union, Japan, South Korea, the United Kingdom and several private companies. The programme director, Dr Kenji Morimoto, said on the day of the grid injection: "For 70 years, people said fusion would be ready in 30 years. Today, it lights lamps."

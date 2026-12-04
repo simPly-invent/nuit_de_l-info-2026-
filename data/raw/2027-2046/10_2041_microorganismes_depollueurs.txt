@@ -1,0 +1,46 @@
+PlastiVore Strains — Programmed Micro-organisms Clean Up Certain Environments (2041)
+
+1. Introduction
+
+In 2041, the company BioRemed obtains authorisation for large-scale use of its PlastiVore strains. These are genetically modified micro-organisms able to efficiently break down certain plastics and industrial pollutants that are difficult to treat.
+
+Their use is strictly regulated to prevent any uncontrolled spread into nature.
+
+2. Authorised strains
+
+- PV-PET — Base organism: modified Ideonella bacterium; Target: PET bottles and textiles; Degradation speed: 1 tonne in 9 days in a bioreactor
+- PV-PU — Base organism: modified Aspergillus fungus; Target: polyurethane foams; Degradation speed: 1 tonne in 21 days
+- PV-PFAS — Base organism: modified Pseudomonas bacterium; Target: PFAS ("forever chemicals") in water; Degradation speed: 96% reduction in 30 days
+- PV-HYD — Base organism: consortium of 3 bacteria; Target: hydrocarbons in soil; Degradation speed: 88% reduction in 60 days
+
+The by-products of degradation are CO₂, water and simple molecules that the chemical industry can reuse.
+
+3. Biological safeguards
+
+Each strain carries three genetic locks:
+
+1. Nutritional dependence: the strain survives only in the presence of a synthetic nutrient, SYN-7, which does not exist in nature. Without it, it dies within 48 hours.
+2. Kill switch: above 42 °C or below 10 °C, a gene triggers destruction of the cell.
+3. Genetic firewall: the genetic code is modified so that the genes cannot be passed on to wild bacteria.
+
+4. Authorised uses
+
+- Closed bioreactors in waste-sorting centres (main use).
+- Wastewater treatment plants equipped with contained basins for PFAS.
+- Polluted soils at former industrial sites, only under a sealed cover and with monitoring for 2 years.
+
+Use in open sea or in rivers remains prohibited.
+
+5. Results in 2041–2043
+
+- Fos-sur-Mer centre: 38,000 tonnes of PET degraded in 2042.
+- Groundwater in the "chemistry valley" (south of Lyon): PFAS concentration divided by 20 in 18 months.
+- No PlastiVore strain detected outside the authorised zones during 1,300 control samples.
+
+6. Synergies
+
+The SYN-7 nutrient is partly produced from the biomass of microalgae façades (see INNOV-2032-02).
+
+7. Debate
+
+Environmental NGOs called for a moratorium, pointing out that a living organism can evolve. The High Authority for Biosecurity responded by requiring a monthly genetic analysis of the strains and automatic suspension in case of mutation of the locks.
