@@ -3,14 +3,16 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
   deleteProfile,
+  getPageBySlug,
   getProfileById,
   getProfileByUsername,
   InvalidUsernameError,
   isUsernameTaken,
+  listPages,
   listProfiles,
   updateProfile,
   UsernameTakenError,
-} from '../backend/db/users'
+} from '../backend/db'
 import {
   clearSessionCookies,
   getSession,
@@ -21,12 +23,13 @@ import {
   requireOwnerOrAdmin,
   requireUser,
 } from './auth'
-import { getPageBySlug, listPages } from './content'
 import { HttpError, readJson, requireString, send } from './http'
 import { streamPage } from './stream'
 
 type Reply = { status: number; body: unknown; cookies?: string[] }
 type Handler = (req: IncomingMessage, params: string[], url: URL) => Promise<Reply>
+
+const STREAM_REQUIRE_AUTH = process.env.STREAM_REQUIRE_AUTH === 'true'
 
 const UUID = '([0-9a-f-]{36})'
 const SLUG = '([^/]+)'
@@ -197,10 +200,12 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse): Prom
       return true
     }
 
-    // Stream SSE (public : pour le réserver aux connectés, ajouter `await requireUser(req)` avant)
+    // Stream SSE — public, sauf si STREAM_REQUIRE_AUTH=true dans le .env
     const stream = method === 'GET' && url.pathname.match(new RegExp(`^/pages/${SLUG}/stream$`))
     if (stream) {
-      await streamPage(req, res, decodeURIComponent(stream[1]))
+      let cookies: string[] = []
+      if (STREAM_REQUIRE_AUTH) cookies = (await requireUser(req)).cookies
+      await streamPage(req, res, decodeURIComponent(stream[1]), cookies.length ? { 'Set-Cookie': cookies } : {})
       return true
     }
 
