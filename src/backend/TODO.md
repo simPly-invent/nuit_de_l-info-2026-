@@ -84,29 +84,30 @@ Supabase fournit tout (offre gratuite, quotas à surveiller) :
 - [x] Optimiser : redimensionner, compresser, générer des miniatures
 - [x] Stocker le fichier dans `storage/` et enregistrer ses métadonnées en DB (URL, dimensions, source, licence, texte alternatif)
 - [x] Éviter les doublons (hash du fichier) → chemin `images/<sha256>.<ext>`
-- [ ] Rattacher chaque visuel à son bloc `image` (`media_assets.block_id`) → à faire si l'ingestion passe sur pages/blocs (voir plus bas)
+- [x] Rattacher chaque visuel à son bloc `image` (`media_assets.block_id`) → `ingestion/pages.ts`
 
 ---
 
 ### État au 04/12 (mobenhab)
 - [x] Base remplie : 4 wagons réels (2006-2025), 12 objets, 12 sources (`npx tsx src/backend/ingestion/run.ts`)
 - [x] `conducteur.glb` envoyé à la racine du bucket `modeles` (depuis `design/chauffeur_train/`)
+- [x] `wagon.glb` envoyé à la racine du bucket `modeles` (depuis `design/wagon_origin/`, 20 × 5 × 3 m, conforme)
 - [x] Images des objets : 10 sur 12 importées (AlphaGo et vaccins à ARN : pas d'image libre sur Wikipédia)
 - [ ] Front : lire `image_url` / `image_thumb_url` et afficher `image_credit` (obligatoire pour les licences CC BY)
 - [ ] Faire relire `ingestion/sources.ts` (noms, années, inventeurs, titres des wagons 2 à 4)
-- [ ] Modèle du wagon : `design/wagon_origin/wagon_origin.glb` ne respecte pas le format attendu par le front
-      (mesuré : 3 m × 14 m le long de Z, de z = 0 à 14 ; attendu : 20 m × 5 m le long de X, centré). À réexporter avant upload.
+- [ ] Remplir `wagons.modele_path` = `wagon.glb` pour que le front charge le wagon
 - [ ] Wagons futurs (2027-2046) : contenu imaginé, à écrire à part et à présenter comme de la fiction
 
 > ⚠️ Deux modèles de données coexistent, à trancher en équipe :
 > - le front (branche `wassim`) lit directement `wagons` / `objets` / `sources` dans Supabase
 >   (clé publique, lecture seule) : c'est là que l'ingestion écrit aujourd'hui, images comprises (colonnes `image_*` de `objets`) ;
 > - l'API (mobenais) streame `pages` / `blocks` / `media_assets` en SSE : l'ingestion ne les remplit pas encore.
-> Si l'équipe garde l'API : adapter `ingestion/run.ts` pour écrire aussi dans `pages` / `blocks` / `media_assets`.
+> → L'ingestion remplit maintenant les DEUX : `run.ts` écrit `wagons` / `objets` / `sources`, puis `pages.ts` en génère
+>   une page par objet (slug `musee-*`) dans `pages` / `blocks` / `media_assets`. Reste à choisir ce que le front utilise.
 
 ## Points de synchro entre vous deux
 - [x] Forme du `content` (jsonb) proposée : `section` → `{ title, level? }`, `text` → `{ text }`, `image` → `{ caption? }` (`BlockContent` dans `db/types.ts`, détail dans `db/README.md`)
-- [ ] mobenhab valide cette forme pour l'ingestion
+- [x] mobenhab valide cette forme pour l'ingestion → utilisée par `ingestion/pages.ts`
 - [x] Structure de la table des assets → `media_assets` (id, file_hash, storage_path, public_url, mime_type, width, height, source_url, license, alt_text, block_id)
 - [x] Lien entre un bloc `image` et son asset → `media_assets.block_id`, l'API joint l'asset au bloc dans le stream
 - [x] Le stream et l'auth passent par cookie (EventSource envoie les cookies, pas les headers)

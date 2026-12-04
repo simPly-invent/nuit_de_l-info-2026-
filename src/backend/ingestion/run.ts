@@ -1,4 +1,5 @@
-// run.ts — importe les inventions de sources.ts dans les tables wagons / objets / sources
+// run.ts — importe les inventions de sources.ts dans les tables wagons / objets / sources,
+// puis génère les pages streamées par l'API (pages / blocks / media_assets, voir pages.ts)
 //
 //   npx tsx src/backend/ingestion/run.ts            import normal
 //   npx tsx src/backend/ingestion/run.ts --dry-run  affiche ce qui serait importé, sans rien écrire
@@ -13,6 +14,7 @@
 
 import { supabase } from '../db/client'
 import { processAndUpload } from '../storage/imageProcessor'
+import { syncPages } from './pages'
 import { downloadImage, fetchArticle, fetchImageInfo } from './parser'
 import { POSITIONS, WAGONS, type InventionSource, type WagonSource } from './sources'
 
@@ -185,7 +187,12 @@ async function main() {
     }
   }
 
+  // Pages streamées par l'API (pages / blocks / media_assets), générées depuis objets / sources
+  console.log('\nPages (API)')
+  const pages = await syncPages({ dryRun: DRY_RUN, force: FORCE })
+
   console.log('\nRésultat :', stats)
+  console.log('Pages :', pages)
   if (stats.erreurs > 0) process.exitCode = 1
 }
 
