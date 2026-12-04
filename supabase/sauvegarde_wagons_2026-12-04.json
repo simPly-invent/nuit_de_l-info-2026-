@@ -1,0 +1,8 @@
+[{"id":1,"debut":2006,"fin":2010,"titre":"De l'infiniment petit à l'infiniment grand","periode":"reel","ordre":1,"modele_path":"wagon-1.glb"}, 
+ {"id":2,"debut":2011,"fin":2015,"titre":"Lire le vivant, écouter l'Univers","periode":"reel","ordre":2,"modele_path":"wagon-2.glb"}, 
+ {"id":3,"debut":2016,"fin":2020,"titre":"Voir l'invisible","periode":"reel","ordre":3,"modele_path":"wagon-3.glb"}, 
+ {"id":4,"debut":2021,"fin":2026,"titre":"Regarder plus loin, penser autrement","periode":"reel","ordre":4,"modele_path":"wagon-4.glb"}, 
+ {"id":5,"debut":2027,"fin":2031,"titre":"De l'eau et des mots pour tous","periode":"futur","ordre":5,"modele_path":"wagon-5.glb"}, 
+ {"id":6,"debut":2032,"fin":2036,"titre":"Soigner et habiter autrement","periode":"futur","ordre":6,"modele_path":"wagon-6.glb"}, 
+ {"id":7,"debut":2037,"fin":2041,"titre":"Réparer la planète","periode":"futur","ordre":7,"modele_path":"wagon-7.glb"}, 
+ {"id":8,"debut":2042,"fin":2046,"titre":"Relier l'Humanité","periode":"futur","ordre":8,"modele_path":"wagon-8.glb"}]

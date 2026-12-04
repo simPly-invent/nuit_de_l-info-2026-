@@ -43,7 +43,7 @@ export function getWagon(id) {
       ...convertirWagon(ligne),
       modele: urlModele(ligne.modele_path),
       conducteur: urlModele(CHEMIN_CONDUCTEUR),
-      objets: (ligne.objets || []).map(convertirObjetExpose),
+      objets: placerObjets((ligne.objets || []).map(convertirObjetExpose)),
     }
   })
 }
@@ -137,8 +137,42 @@ function convertirObjetExpose(ligne) {
     nom: ligne.nom,
     annee: ligne.annee,
     modele: urlModele(ligne.modele_path),
-    position: [ligne.position_x ?? 0, ligne.position_y ?? 0, ligne.position_z ?? 0],
+    // null si la base ne donne pas de place à l'objet : placerObjets lui en trouve une
+    position: ligne.position_x == null || ligne.position_z == null ? null : [ligne.position_x, ligne.position_y ?? 0, ligne.position_z],
   }
+}
+
+// Places des piédestaux le long des parois (x de -7,5 à 7,5 m, entre les portes ; z = ±1,6 m, contre les murs),
+// dans l'ordre où on les remplit : en alternant les côtés, puis les places restantes.
+const PLACES = [-7.5, -5, -2.5, 0, 2.5, 5, 7.5].flatMap((x, i) => [
+  { x, z: i % 2 ? 1.6 : -1.6, rang: i },
+  { x, z: i % 2 ? -1.6 : 1.6, rang: i + 7 },
+]).sort((a, b) => a.rang - b.rang)
+const ECART_MIN = 1.2 // m entre deux piédestaux (une colonne fait 62 cm de large)
+
+/**
+ * Donne une place à chaque objet : il garde celle de la base si elle est libre ; sans place,
+ * ou posé sur un autre objet, il prend la première place libre contre une paroi.
+ */
+function placerObjets(objets) {
+  const prises = []
+  const libre = ([x, , z]) => prises.every(([px, , pz]) => Math.hypot(px - x, pz - z) >= ECART_MIN)
+  const sansPlace = []
+  for (const objet of objets) {
+    if (objet.position && libre(objet.position)) prises.push(objet.position)
+    else sansPlace.push(objet)
+  }
+  for (const objet of sansPlace) {
+    const place = PLACES.find((p) => libre([p.x, 0, p.z]))
+    if (!place) {
+      console.warn(`Plus de place dans le wagon pour : ${objet.nom}`)
+      objet.position = objet.position || [0, 0, 1.6]
+      continue
+    }
+    objet.position = [place.x, 0, place.z]
+    prises.push(objet.position)
+  }
+  return objets
 }
 
 // Pas d'image sans son crédit : la licence des images (Wikimedia Commons) oblige à l'afficher

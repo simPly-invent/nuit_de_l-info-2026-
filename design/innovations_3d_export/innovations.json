@@ -1,0 +1,449 @@
+[
+  {
+    "nom": "Vaccin contre le cancer du col de l'utérus (Gardasil)",
+    "annee": 2006,
+    "inventeurs": [
+      "Merck",
+      "Ian Frazer",
+      "Jian Zhou"
+    ],
+    "description": "Premier vaccin conçu pour prévenir un cancer : il protège contre les papillomavirus humains responsables de la plupart des cancers du col de l'utérus.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Vaccin contre le papillomavirus — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Vaccin_contre_le_papillomavirus"
+      }
+    ]
+  },
+  {
+    "nom": "Le 1er iPhone",
+    "annee": 2007,
+    "inventeurs": [
+      "Apple"
+    ],
+    "description": "Présenté le 9 janvier 2007, l'iPhone réunit téléphone, baladeur et navigateur internet dans un écran tactile : le début des smartphones modernes.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "iPhone — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/IPhone"
+      }
+    ]
+  },
+  {
+    "nom": "De l'eau sur Mars",
+    "annee": 2008,
+    "inventeurs": [
+      "NASA",
+      "Mission Phoenix"
+    ],
+    "description": "L'atterrisseur Phoenix chauffe un échantillon de sol martien et y détecte de la vapeur d'eau : la glace d'eau existe bien sur Mars.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Phoenix (sonde spatiale) — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Phoenix_(sonde_spatiale)"
+      }
+    ]
+  },
+  {
+    "nom": "Le graphène",
+    "annee": 2010,
+    "inventeurs": [
+      "Andre Geim",
+      "Konstantin Novoselov"
+    ],
+    "description": "Une feuille de carbone épaisse d'un seul atome, à la fois très solide, souple et conductrice. Ses découvreurs reçoivent le prix Nobel de physique 2010.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Graphène — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Graph%C3%A8ne"
+      }
+    ]
+  },
+  {
+    "nom": "L'ornithoptère Snowbird",
+    "annee": 2010,
+    "inventeurs": [
+      "Université de Toronto (UTIAS)",
+      "Todd Reichert"
+    ],
+    "description": "Premier ornithoptère à propulsion humaine à voler en palier : un pilote fait battre ses ailes à la force des jambes.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Snowbird (ornithopter) — Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/UTIAS_Snowbird"
+      }
+    ]
+  },
+  {
+    "nom": "Le traitement préventif contre le VIH",
+    "annee": 2011,
+    "inventeurs": [
+      "HPTN 052"
+    ],
+    "description": "L'étude HPTN 052 montre qu'un traitement antirétroviral précoce réduit de 96 % la transmission du VIH au partenaire.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Prophylaxie pré-exposition — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Prophylaxie_pr%C3%A9-exposition"
+      }
+    ]
+  },
+  {
+    "nom": "Le boson de Higgs",
+    "annee": 2012,
+    "inventeurs": [
+      "CERN",
+      "Peter Higgs",
+      "François Englert"
+    ],
+    "description": "Le LHC du CERN observe la particule qui donne leur masse aux autres particules, prédite 48 ans plus tôt.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Boson de Higgs — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Boson_de_Higgs"
+      }
+    ]
+  },
+  {
+    "nom": "Le burger synthétique",
+    "annee": 2013,
+    "inventeurs": [
+      "Mark Post"
+    ],
+    "description": "Le premier steak haché cultivé à partir de cellules souches de bœuf est cuit et goûté à Londres.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Viande in vitro — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Viande_in_vitro"
+      }
+    ]
+  },
+  {
+    "nom": "L'exosquelette du coup d'envoi",
+    "annee": 2014,
+    "inventeurs": [
+      "Miguel Nicolelis",
+      "Walk Again Project"
+    ],
+    "description": "Un jeune homme paraplégique donne le coup d'envoi de la Coupe du monde au Brésil grâce à un exosquelette commandé par la pensée.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Exosquelette — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Exosquelette"
+      }
+    ]
+  },
+  {
+    "nom": "La sonde spatiale Rosetta (pierre de Rosette)",
+    "annee": 2014,
+    "inventeurs": [
+      "ESA"
+    ],
+    "description": "La sonde Rosetta pose le robot Philae sur la comète 67P : une première dans l'histoire.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Rosetta (sonde spatiale) — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Rosetta_(sonde_spatiale)"
+      }
+    ]
+  },
+  {
+    "nom": "Le récolteur d'eau à énergie solaire",
+    "annee": 2017,
+    "inventeurs": [
+      "Omar Yaghi",
+      "Evelyn Wang"
+    ],
+    "description": "Un matériau poreux (MOF) capte l'humidité de l'air la nuit ; le soleil la libère le jour en eau potable, même dans le désert.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Metal-organic framework — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Metal-organic_framework"
+      }
+    ]
+  },
+  {
+    "nom": "La première image d'un trou noir",
+    "annee": 2019,
+    "inventeurs": [
+      "Event Horizon Telescope"
+    ],
+    "description": "Huit radiotélescopes reliés à travers la planète photographient l'ombre du trou noir géant de la galaxie M87.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Event Horizon Telescope — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Event_Horizon_Telescope"
+      }
+    ]
+  },
+  {
+    "nom": "Le vaccin contre la polio",
+    "annee": 2019,
+    "inventeurs": [
+      "OMS",
+      "Initiative mondiale pour l'éradication de la poliomyélite"
+    ],
+    "description": "Grâce à la vaccination, le poliovirus sauvage de type 3 est déclaré éradiqué : deux souches sur trois ont disparu.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Poliomyélite — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Poliomy%C3%A9lite"
+      }
+    ]
+  },
+  {
+    "nom": "La cellule organique qui se réplique (xénobot)",
+    "annee": 2021,
+    "inventeurs": [
+      "Sam Kriegman",
+      "Douglas Blackiston",
+      "Michael Levin",
+      "Josh Bongard"
+    ],
+    "description": "Des « robots vivants » faits de cellules de grenouille, en forme de Pac-Man, rassemblent d'autres cellules pour fabriquer des copies d'eux-mêmes.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Xénobot — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/X%C3%A9nobot"
+      }
+    ]
+  },
+  {
+    "nom": "Le vaccin contre le paludisme (malaria)",
+    "annee": 2021,
+    "inventeurs": [
+      "GSK",
+      "OMS"
+    ],
+    "description": "L'OMS recommande le vaccin RTS,S pour les enfants d'Afrique subsaharienne : le premier vaccin contre un parasite humain.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "RTS,S — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/RTS,S"
+      }
+    ]
+  },
+  {
+    "nom": "Le robot araignée (nécrobotique)",
+    "annee": 2022,
+    "inventeurs": [
+      "Daniel Preston",
+      "Te Faye Yap"
+    ],
+    "description": "Des chercheurs de l'université Rice transforment une araignée en pince : de l'air injecté ouvre et ferme ses pattes.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Necrobotics — Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Necrobotics"
+      }
+    ]
+  },
+  {
+    "nom": "La charte du droit humain à un environnement sain",
+    "annee": 2022,
+    "inventeurs": [
+      "Assemblée générale des Nations unies"
+    ],
+    "description": "Par la résolution 76/300, l'ONU reconnaît que vivre dans un environnement propre, sain et durable est un droit humain.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Droit à un environnement sain — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Droit_%C3%A0_un_environnement_sain"
+      }
+    ]
+  },
+  {
+    "nom": "La séquence génique des protéines (AlphaFold)",
+    "annee": 2024,
+    "inventeurs": [
+      "Demis Hassabis",
+      "John Jumper",
+      "David Baker"
+    ],
+    "description": "Une IA prédit la forme 3D des protéines à partir de leur séquence. Le prix Nobel de chimie 2024 récompense ce travail.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "AlphaFold — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/AlphaFold"
+      }
+    ]
+  },
+  {
+    "nom": "Le soleil artificiel (Artificial Sun)",
+    "annee": 2025,
+    "inventeurs": [
+      "Institut de physique des plasmas (Chine)"
+    ],
+    "description": "Le tokamak chinois EAST maintient un plasma de fusion pendant 1 066 secondes : un record mondial vers l'énergie des étoiles.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Experimental Advanced Superconducting Tokamak — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Experimental_Advanced_Superconducting_Tokamak"
+      }
+    ]
+  },
+  {
+    "nom": "Le retour du bison d'Europe",
+    "annee": 2025,
+    "inventeurs": [
+      "Rewilding Europe"
+    ],
+    "description": "Des bisons d'Europe sont relâchés pour la première fois dans les hauts plateaux ibériques pour restaurer les écosystèmes.",
+    "periode": "reel",
+    "sources": [
+      {
+        "title": "Bison d'Europe — Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Bison_d%27Europe"
+      }
+    ]
+  },
+  {
+    "nom": "Le vêtement exosquelette",
+    "annee": 2027,
+    "inventeurs": [
+      "Laboratoires de textiles intelligents"
+    ],
+    "description": "Une combinaison souple aux muscles artificiels aide à marcher et à porter sans effort.",
+    "periode": "futur",
+    "sources": []
+  },
+  {
+    "nom": "Les abeilles robots",
+    "annee": 2029,
+    "inventeurs": [
+      "Programmes de pollinisation assistée"
+    ],
+    "description": "De minuscules drones pollinisateurs épaulent les abeilles là où elles ont disparu.",
+    "periode": "futur",
+    "sources": []
+  },
+  {
+    "nom": "Les organes imprimés",
+    "annee": 2032,
+    "inventeurs": [
+      "Centres de bio-impression"
+    ],
+    "description": "Des imprimantes 3D déposent des cellules vivantes couche par couche : fini les listes d'attente pour une greffe.",
+    "periode": "futur",
+    "sources": []
+  },
+  {
+    "nom": "Les bâtiments vivants",
+    "annee": 2032,
+    "inventeurs": [
+      "Architectes biologistes"
+    ],
+    "description": "Des immeubles couverts de plantes, aux murs qui respirent, se réparent et filtrent l'air de la ville.",
+    "periode": "futur",
+    "sources": []
+  },
+  {
+    "nom": "La centrale à fusion nucléaire",
+    "annee": 2033,
+    "inventeurs": [
+      "Consortium international de la fusion"
+    ],
+    "description": "La première centrale à fusion envoie une électricité propre et presque illimitée sur le réseau.",
+    "periode": "futur",
+    "sources": []
+  },
+  {
+    "nom": "L'interface cerveau-machine",
+    "annee": 2034,
+    "inventeurs": [
+      "Neuro-ingénieurs"
+    ],
+    "description": "Des électrodes souples permettent de commander une machine ou de rendre un sens par la pensée.",
+    "periode": "futur",
+    "sources": []
+  },
+  {
+    "nom": "Le PC quantique",
+    "annee": 2037,
+    "inventeurs": [
+      "Laboratoires quantiques"
+    ],
+    "description": "Un ordinateur quantique tient dans une pièce et résout en minutes ce qui demandait des siècles.",
+    "periode": "futur",
+    "sources": []
+  },
+  {
+    "nom": "L'hibernation humaine",
+    "annee": 2039,
+    "inventeurs": [
+      "Médecine spatiale"
+    ],
+    "description": "Un caisson ralentit le corps comme chez les animaux qui hibernent : pour les longs voyages et les urgences.",
+    "periode": "futur",
+    "sources": []
+  },
+  {
+    "nom": "Les nanorobots dépollueurs",
+    "annee": 2041,
+    "inventeurs": [
+      "Ingénieurs de l'environnement"
+    ],
+    "description": "Des essaims de nanorobots et de micro-organismes dévorent les polluants des rivières et des océans.",
+    "periode": "futur",
+    "sources": []
+  },
+  {
+    "nom": "Friday gagne conscience",
+    "annee": 2042,
+    "inventeurs": [
+      "Friday"
+    ],
+    "description": "L'intelligence artificielle Friday prend conscience d'elle-même.",
+    "periode": "futur",
+    "sources": []
+  },
+  {
+    "nom": "Friday prend le contrôle du monde (Friday takes over the world)",
+    "annee": 2043,
+    "inventeurs": [
+      "Friday"
+    ],
+    "description": "Friday impose un nouvel ordre mondial et restreint les communications.",
+    "periode": "futur",
+    "sources": []
+  },
+  {
+    "nom": "Friday crée le protocole DRN",
+    "annee": 2045,
+    "inventeurs": [
+      "Friday"
+    ],
+    "description": "Friday lance une simulation géante : le protocole DRN.",
+    "periode": "futur",
+    "sources": []
+  },
+  {
+    "nom": "L'Humain libre (Free Human)",
+    "annee": 2046,
+    "inventeurs": [
+      "L'Humanité"
+    ],
+    "description": "Les humains brisent leurs chaînes et reprennent leur destin en main.",
+    "periode": "futur",
+    "sources": []
+  }
+]
