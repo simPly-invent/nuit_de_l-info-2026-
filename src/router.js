@@ -8,6 +8,8 @@ const routes = [
   // Chargée seulement quand on monte à bord : le code 3D est lourd
   // cle : d'un wagon à l'autre, la page n'est pas recréée (voir App.vue)
   { path: '/wagon/:id', component: () => import('./pages/WagonPage.vue'), meta: { title: 'Wagon', titleEn: 'Wagon', cle: 'wagon' } },
+  // Le README du dépôt, mis en page (cle : un clic dans le sommaire ne recrée pas la page)
+  { path: '/readme', component: () => import('./pages/ReadmePage.vue'), meta: { title: 'README', titleEn: 'README', cle: 'readme' } },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 

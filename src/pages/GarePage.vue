@@ -39,13 +39,21 @@ onMounted(charger)
       }}
     </p>
 
-    <RouterLink
-      v-if="wagons.length"
-      :to="`/wagon/${wagons[0].id}`"
-      class="mt-8 inline-block border-2 border-noir bg-vert px-6 py-3 font-mono text-lg font-bold text-creme uppercase hover:bg-noir"
-    >
-      {{ t('Monter à bord', 'All aboard') }}
-    </RouterLink>
+    <div class="mt-8 flex flex-wrap gap-4">
+      <RouterLink
+        to="/readme"
+        class="inline-block border-2 border-noir bg-creme px-6 py-3 font-mono text-lg font-bold text-noir uppercase hover:bg-noir hover:text-creme"
+      >
+        README
+      </RouterLink>
+      <RouterLink
+        v-if="wagons.length"
+        :to="`/wagon/${wagons[0].id}`"
+        class="inline-block border-2 border-noir bg-vert px-6 py-3 font-mono text-lg font-bold text-creme uppercase hover:bg-noir"
+      >
+        {{ t('Monter à bord', 'All aboard') }}
+      </RouterLink>
+    </div>
 
     <section aria-labelledby="titre-departs" class="mt-14 bg-tableau font-mono text-creme">
       <h2 id="titre-departs" class="border-b-2 border-rouge px-4 py-2 text-sm tracking-widest text-ambre uppercase">
