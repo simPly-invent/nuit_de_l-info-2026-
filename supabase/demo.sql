@@ -153,6 +153,7 @@ where w.ordre = 8
 
 commit;
 
--- 5. PLUS TARD, seulement quand wagon.glb (réexporté aux bonnes dimensions : voir SUPABASE.md, §3)
---    est dans le bucket « modeles » : retirer les deux tirets au début de la ligne ci-dessous, puis Run.
--- update public.wagons set modele_path = 'wagon.glb';
+-- 5. Le modèle 3D de chaque wagon : wagon-1.glb … wagon-8.glb, un décor par époque, fabriqués par
+--    design/wagon_origin/exporter_wagons_epoques.py et envoyés dans le bucket « modeles ».
+--    Seulement s'ils sont dans le bucket : retirer les deux tirets au début de la ligne ci-dessous, puis Run.
+-- update public.wagons set modele_path = 'wagon-' || ordre || '.glb';

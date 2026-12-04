@@ -59,6 +59,7 @@ Si la table `wagons` existe déjà : `alter table public.wagons add column model
   - x va de -10 (porte arrière) à 10 (porte du fond), y = 0 (le sol), z va de -2.5 à 2.5 (d'une paroi à l'autre) ;
   - pour 3 objets le long des parois : `(-5, 0, -1.6)`, `(0, 0, 1.6)`, `(5, 0, -1.6)`.
 - `modele_path` (wagons et objets) est le chemin du fichier dans le bucket `modeles`, par exemple `wagon-1/lhc.glb`. S'il est vide ou introuvable, le front affiche une forme simple à la place.
+- **Wagons** : un fichier par époque, `wagon-1.glb` … `wagon-8.glb` (même wagon, décor différent), fabriqués depuis `design/wagon_origin/wagon_origin.glb` et les textures de `design/wagon_origin/textures/epoques/` par `python3 design/wagon_origin/exporter_wagons_epoques.py <dossier>`. Le wagon d'`ordre` N utilise `wagon-N.glb`. Quand le wagon ou les textures changent : relancer le script et renvoyer les 8 fichiers dans le bucket, sous les mêmes noms.
 - **Image d'un objet (facultatif)** : les colonnes `image_url`, `image_credit`, `image_source_url`… s'ajoutent avec `src/backend/ingestion/objets_images.sql` (branche back). Le billet affiche l'image `image_url` **seulement si `image_credit` est rempli** (« Auteur, licence, via Wikimedia Commons » : la licence oblige à l'afficher), avec un lien vers `image_source_url`. L'image doit être dans un bucket **public** (`nuitdelinfo`).
 
 **Exemple d'ajout :**
