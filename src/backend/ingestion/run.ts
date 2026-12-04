@@ -34,6 +34,13 @@ function check<T>(res: { data: T; error: { message: string } | null }, action: s
   return res.data
 }
 
+/** Comme check, pour les requêtes .single() : la ligne est forcément là si pas d'erreur. */
+function checkOne<T>(res: { data: T; error: { message: string } | null }, action: string): NonNullable<T> {
+  const data = check(res, action)
+  if (data === null || data === undefined) throw new Error(`Erreur base de données (${action}) : aucune ligne renvoyée`)
+  return data
+}
+
 /** true si les colonnes de objets_images.sql ont été ajoutées. */
 async function hasImageColumns(): Promise<boolean> {
   const { error } = await supabase.from('objets').select('image_url').limit(1)
@@ -49,7 +56,7 @@ async function getOrCreateWagon(w: WagonSource): Promise<number | null> {
   if (found) return found.id
   console.log(`  + wagon ${w.ordre} (${w.debut}-${w.fin}) : ${w.titre}`)
   if (DRY_RUN) return null
-  const created = check(
+  const created = checkOne(
     await supabase
       .from('wagons')
       .insert({ ordre: w.ordre, debut: w.debut, fin: w.fin, titre: w.titre, periode: 'reel' })
@@ -75,7 +82,7 @@ async function addSource(objetId: number, title: string, url: string): Promise<v
     await supabase.from('sources').select('id').eq('objet_id', objetId).eq('url', url).limit(1),
     'lecture source',
   )
-  if (existing.length > 0) return
+  if ((existing ?? []).length > 0) return
   check(await supabase.from('sources').insert({ objet_id: objetId, title, url }), 'ajout source')
   stats.sources++
 }
@@ -142,7 +149,7 @@ async function importInvention(wagonId: number | null, inv: InventionSource, slo
       stats.objetsMisAJour++
     }
   } else {
-    const created = check(
+    const created = checkOne(
       await supabase.from('objets').insert({ ...fields, wagon_id: wagonId }).select('id').single(),
       'création objet',
     )

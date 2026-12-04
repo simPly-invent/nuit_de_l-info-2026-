@@ -88,12 +88,11 @@ async function inspect(input: Buffer) {
   if (input.length > MAX_FILE_SIZE) {
     throw new InvalidFileError(`Fichier trop gros : ${input.length} octets (max ${MAX_FILE_SIZE})`)
   }
-  let meta: sharp.Metadata
-  try {
-    meta = await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS }).metadata()
-  } catch {
-    throw new InvalidFileError('Fichier illisible ou pas une image')
-  }
+  const meta = await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS })
+    .metadata()
+    .catch(() => {
+      throw new InvalidFileError('Fichier illisible ou pas une image')
+    })
   if (!isAcceptedFormat(meta.format)) {
     throw new InvalidFileError(`Format refusé : ${meta.format ?? 'inconnu'}`)
   }
