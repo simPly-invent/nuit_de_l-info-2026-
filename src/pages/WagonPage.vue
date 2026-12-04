@@ -1,0 +1,158 @@
+<script setup>
+import { ref, reactive, computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { getWagon, getWagons } from '../api.js'
+import { prechargerWagon } from '../modeles.js'
+import BarreWagon from '../components/BarreWagon.vue'
+import SceneWagon from '../components/SceneWagon.vue'
+import ListeObjets from '../components/ListeObjets.vue'
+import BilletExposition from '../components/BilletExposition.vue'
+import CroixDirection from '../components/CroixDirection.vue'
+
+const route = useRoute()
+const router = useRouter()
+
+const wagon = ref(null)
+const wagons = ref([])
+const erreur = ref('')
+
+// Écran tactile : pas de capture de souris, on visite au doigt et avec les flèches à l'écran
+const tactile = window.matchMedia('(pointer: coarse)').matches
+const directions = reactive(new Set()) // flèches à l'écran enfoncées
+
+const verrouille = ref(false) // souris capturée par la scène ?
+const cible = ref(null) // ce qui est sous le viseur : { type, id, proche }
+const listeOuverte = ref(false)
+const objetOuvert = ref(null) // id de l'objet dont le billet est affiché
+
+// On peut se déplacer et viser seulement si aucune fenêtre (liste, billet) n'est ouverte
+const actif = computed(() => (verrouille.value || tactile) && !listeOuverte.value && objetOuvert.value === null)
+
+onMounted(async () => {
+  try {
+    const [w, liste] = await Promise.all([getWagon(route.params.id), getWagons()])
+    wagon.value = w
+    wagons.value = liste
+    document.title = `Wagon ${w.debut}-${w.fin} · Musée-Train 2046`
+  } catch (e) {
+    console.error(e)
+    erreur.value = "Impossible d'ouvrir ce wagon : le serveur ne répond pas ou le wagon n'existe pas."
+    return
+  }
+  prechargerSuivant()
+})
+
+// Pendant la visite, on prépare le wagon suivant : en passant la porte, il s'ouvre sans attente
+async function prechargerSuivant() {
+  await prechargerWagon(wagon.value) // d'abord finir le wagon actuel, pour ne pas le ralentir
+  if (!suivant.value) return
+  try {
+    await prechargerWagon(await getWagon(suivant.value.id))
+  } catch {
+    // Pas grave : il se chargera normalement en passant la porte
+  }
+}
+
+const place = computed(() => wagons.value.findIndex((w) => String(w.id) === String(route.params.id)))
+const precedent = computed(() => wagons.value[place.value - 1] || null)
+const suivant = computed(() => (place.value >= 0 ? wagons.value[place.value + 1] || null : null))
+
+// Texte sous le viseur
+const etiquette = computed(() => {
+  const c = cible.value
+  if (!c) return ''
+  if (!c.proche) return 'Approchez-vous'
+  if (c.type === 'objet') return wagon.value.objets.find((o) => o.id === c.id)?.nom
+  const voisin = c.id === 'suivant' ? suivant.value : precedent.value
+  return voisin ? `Wagon ${voisin.debut} – ${voisin.fin}` : 'Descendre en gare'
+})
+
+function ouvrirBillet(id) {
+  document.exitPointerLock() // libère la souris pour lire le billet
+  listeOuverte.value = false
+  objetOuvert.value = id
+}
+
+function ouvrirListe() {
+  document.exitPointerLock()
+  listeOuverte.value = true
+}
+
+// Clic avec le viseur sur un objet ou une porte (proche)
+function cliquer(c) {
+  if (c.type === 'objet') return ouvrirBillet(c.id)
+  const voisin = c.id === 'suivant' ? suivant.value : precedent.value
+  router.push(voisin ? `/wagon/${voisin.id}` : '/')
+}
+</script>
+
+<template>
+  <div class="fixed inset-0 overflow-hidden bg-noir text-creme">
+    <p v-if="erreur" role="alert" class="m-auto mt-24 max-w-md border-2 border-rouge bg-creme p-5 text-noir">
+      {{ erreur }}
+      <RouterLink to="/" class="mt-3 block font-mono uppercase underline">Retourner en gare</RouterLink>
+    </p>
+    <p v-else-if="!wagon" role="status" class="mt-24 text-center font-mono text-ambre uppercase">
+      Le train entre en gare…
+    </p>
+
+    <template v-else>
+      <div class="absolute inset-0">
+        <SceneWagon
+          :wagon="wagon"
+          :actif="actif"
+          :tactile="tactile"
+          :directions="directions"
+          @verrou="verrouille = $event"
+          @cible="cible = $event"
+          @clic="cliquer"
+        />
+      </div>
+
+      <BarreWagon :wagon="wagon" :numero="place + 1" :total="wagons.length" @liste="ouvrirListe" />
+
+      <!-- Viseur (décoratif : au clavier, on passe par la liste des objets) -->
+      <div v-if="actif" aria-hidden="true" class="pointer-events-none absolute inset-0 grid place-items-center">
+        <div class="relative">
+          <div class="size-3 rounded-full border-2 border-noir" :class="cible?.proche ? 'bg-ambre' : 'bg-creme'"></div>
+          <p
+            v-if="etiquette"
+            class="absolute top-full left-1/2 mt-3 -translate-x-1/2 bg-noir px-2 py-1 font-mono text-xs whitespace-nowrap text-ambre uppercase"
+          >
+            {{ etiquette }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Invitation à entrer, quand la souris est libre (les clics traversent jusqu'à la scène) -->
+      <p
+        v-else-if="!listeOuverte && objetOuvert === null"
+        class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border-2 border-ambre bg-tableau px-5 py-3 text-center font-mono text-sm text-ambre uppercase"
+      >
+        Cliquez pour entrer dans le wagon
+      </p>
+
+      <p class="absolute right-3 bottom-3 max-w-[60%] bg-noir px-2 py-1 font-mono text-[11px] text-creme uppercase">
+        <template v-if="tactile">Glisser : regarder · Flèches : avancer · Toucher un objet : l'ouvrir</template>
+        <template v-else>ZQSD / flèches : avancer · Souris : regarder · Clic : ouvrir · Échap : libérer la souris</template>
+      </p>
+
+      <CroixDirection
+        v-if="tactile && actif"
+        class="absolute bottom-3 left-3"
+        @appui="directions.add($event)"
+        @relache="directions.delete($event)"
+      />
+
+      <ListeObjets
+        v-if="listeOuverte"
+        :objets="wagon.objets"
+        :precedent="precedent"
+        :suivant="suivant"
+        @choisir="ouvrirBillet"
+        @fermer="listeOuverte = false"
+      />
+      <BilletExposition v-if="objetOuvert !== null" :objet-id="objetOuvert" @fermer="objetOuvert = null" />
+    </template>
+  </div>
+</template>

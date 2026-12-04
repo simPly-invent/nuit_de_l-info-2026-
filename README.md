@@ -1,4 +1,7 @@
-# nuit_de_l-info-2026-
+# Musée-Train 2046
+
+Projet Nuit de l'Info 2026 : « Le musée des réussites de l'Humanité 2006-2046 ».
+Le musée est un train : on le visite en 3D, à la première personne, un wagon par époque.
 
 ## Architecture
 
@@ -9,3 +12,53 @@ backend (db, storage, ingestion) ──► api ══stream══► frontend (a
 - **frontend** : simple affichage des données envoyées par l'API, aucune logique métier
 - **api** : streame le contenu des pages (SSE) depuis le backend
 - **backend** : données, assets, import du contenu des sources
+
+Pour l'instant, le front lit directement les tables `wagons`, `objets` et `sources` dans Supabase (clé publique, lecture seule) : voir [`SUPABASE.md`](SUPABASE.md).
+
+Stack du front : Vue 3, Vite, Tailwind CSS v4, Vue Router, TresJS (3D), Supabase (données, lecture seule).
+
+## Lancer le projet
+
+Il faut [Node.js](https://nodejs.org) (version 22 conseillée).
+
+```bash
+npm install     # une seule fois (front et back)
+npm run dev     # le site : http://localhost:5173
+```
+
+Commandes du back : `npm run api` (serveur de l'API), `npm run api:test`, `npm run typecheck`, `npm run db:seed`, `npm run db:test`.
+
+Par défaut, le site lit la base Supabase : remplir d'abord `.env` (voir « Brancher Supabase »).
+Pour travailler sans base, passer `USE_MOCK` à `true` dans `src/api.js` : le site utilise alors les fausses données de `src/mock.js`.
+
+## Pages
+
+- `/` **La Gare** : nom du musée, bouton « Monter à bord » et tableau des départs (les 8 époques).
+- `/wagon/:id` **Un wagon** en plein écran :
+  - **Ordinateur :** clic sur la scène pour capturer la souris, ZQSD ou flèches pour avancer, souris pour regarder, clic quand le viseur est sur un objet pour ouvrir son billet.
+  - **Écran tactile :** glisser le doigt pour regarder, flèches à l'écran pour avancer, toucher un objet pour ouvrir son billet.
+  - **Changer de wagon :** s'approcher d'une porte puis cliquer ou la toucher. La porte du fond mène au wagon suivant, la porte arrière au précédent.
+  - **Au clavier, sans la 3D :** le bouton « Liste des objets » donne accès aux mêmes billets et aux wagons voisins.
+  - **Le conducteur**, en 3D, accueille le visiteur près de l'entrée de chaque wagon.
+
+## Brancher Supabase
+
+1. Copier `.env.example` en `.env` et remplir `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY`.
+2. Relancer `npm run dev`.
+
+Le SQL des tables, la sécurité, le bucket `modeles` et les règles des modèles Blender sont dans [`SUPABASE.md`](SUPABASE.md).
+⚠️ Seulement la clé **publishable** dans le front, jamais la clé secrète (`service_role`).
+
+## À compléter par l'équipe
+
+- **Logo** : `src/components/AppLogo.vue` (commentaire dans le fichier).
+- **Modèles 3D** (wagons, objets, conducteur `conducteur.glb`) : dans le bucket Supabase `modeles`. Les règles Blender sont dans `SUPABASE.md`. Tant qu'un modèle manque, une forme simple le remplace.
+- Pour tester un modèle sans Supabase (mode mock) : le mettre dans `public/modeles/` (même chemin que dans le bucket). Ce dossier reste en local : il n'est pas commité.
+
+## Déployer sur Vercel
+
+1. Mettre le projet sur GitHub, puis sur [vercel.com](https://vercel.com) : **Add New → Project** et choisir le dépôt.
+2. Dans **Settings → Environment Variables**, ajouter `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. **Deploy**. Chaque `git push` redéploie ensuite le site.
+
+`vercel.json` permet de recharger directement une adresse comme `/wagon/3`.

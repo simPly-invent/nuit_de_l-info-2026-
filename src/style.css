@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  /* On retire les couleurs par défaut de Tailwind : seules celles-ci existent */
+  --color-*: initial;
+  --color-creme: #efe6d3;
+  --color-vert: #1e4a38;
+  --color-rouge: #b8432a;
+  --color-ambre: #f2b33d;
+  --color-noir: #1b1b18;
+  --color-tableau: #151a17; /* fond façon tableau des départs */
+  --color-billet: #f8f2e4; /* fond du billet d'exposition */
+
+  --font-sans: "Work Sans", sans-serif;
+  --font-mono: "Space Mono", monospace;
+  --font-titre: "Big Shoulders Display", sans-serif;
+}
+
+/* Contour visible au clavier (le rouge contraste sur fond clair comme sur fond sombre) */
+:focus-visible {
+  outline: 3px solid var(--color-rouge);
+  outline-offset: 2px;
+}
+
+/* Réglage "réduire les animations" de l'appareil : on coupe animations et transitions CSS */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

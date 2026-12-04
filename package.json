@@ -4,6 +4,9 @@
   "description": "``` backend (db, storage, ingestion) ──► api ══stream══► frontend (affichage) ```",
   "main": "index.js",
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "test": "echo \"Error: no test specified\" && exit 1",
     "api": "tsx src/api/server.ts",
     "api:test": "tsx src/api/test/server.ts",
@@ -24,13 +27,25 @@
   },
   "homepage": "https://github.com/simPly-invent/nuit_de_l-info-2026-#readme",
   "dependencies": {
+    "@fontsource/big-shoulders-display": "^5.3.0",
+    "@fontsource/space-mono": "^5.3.0",
+    "@fontsource/work-sans": "^5.3.0",
     "@supabase/supabase-js": "^2.120.0",
+    "@tresjs/cientos": "^5.13.0",
+    "@tresjs/core": "^5.12.0",
     "dotenv": "^18.0.10",
     "sharp": "^0.35.6",
-    "tsx": "^4.23.15"
+    "three": "^0.187.0",
+    "tsx": "^4.23.15",
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.11",
-    "typescript": "^7.0.2"
+    "@vitejs/plugin-vue": "^6.1.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
   }
 }
