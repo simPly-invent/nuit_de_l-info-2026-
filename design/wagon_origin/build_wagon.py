@@ -8,6 +8,9 @@ L, HW, H = 20.0, 2.5, 3.0          # length, half width, total height
 WH = 2.2                           # straight wall height (vault above)
 RISE, T = H - WH, 0.06
 NWIN, WW, WZ0, WZ1 = 5, 2.2, 0.9, 2.0
+# The site places the driver (Conducteur.vue) and the exhibited objects (Supabase) itself:
+# the wagon file only holds the empty structure. Set to True for a standalone preview.
+PEDESTALS = False                  # 14 placeholder pedestals + dummy objects along the walls
 
 state = json.loads(bpy.context.scene.get("wagon_state", "{}"))
 MAT = bpy.data.materials
@@ -21,11 +24,8 @@ R = dict(sol=MAT["A_Sol"], mur=sm("Paroi_G", "A_PapierPeint"), rideau=sm("Rideau
          socle=MAT["A_Socle"], objet=MAT["A_Objet"])
 
 coll = bpy.data.collections["Wagon_Expo_A"]
-ch = bpy.data.objects.get("Chauffeur")
-keep = ({ch.name} | {c.name for c in ch.children_recursive}) if ch else set()
-for o in list(coll.all_objects):
-    if o.name not in keep:
-        bpy.data.objects.remove(o, do_unlink=True)
+for o in list(coll.all_objects):   # driver included: the site adds its own
+    bpy.data.objects.remove(o, do_unlink=True)
 for blocks in (bpy.data.meshes, bpy.data.lights):
     for b in list(blocks):
         if b.users == 0:
@@ -189,14 +189,15 @@ for side, y0 in ((-1, -2.0), (1, -3.25)):
     for k in range(NP):
         y = y0 - STEP * k; x = side * PX
         h = (1.0, 0.85, 1.15)[(k + (side > 0)) % 3]
-        p = lathe(f"Socle_{idx}", [(0, 0), (PR, 0), (PR, h - 0.02), (PR - 0.02, h), (0, h)], R["socle"], 40); p.location = (x, y, 0)
-        kd = kinds[idx % 3]
+        kd = kinds[idx % 3] if PEDESTALS else None
+        if kd:
+            p = lathe(f"Socle_{idx}", [(0, 0), (PR, 0), (PR, h - 0.02), (PR - 0.02, h), (0, h)], R["socle"], 40); p.location = (x, y, 0)
         if kd == "sphere":
             sphere(f"Objet_{idx}_sphere", (x, y, h + 0.19), 0.19, R["objet"])
         elif kd == "cube":
             c = box(f"Objet_{idx}_cube", -0.15, 0.15, -0.15, 0.15, 0, 0.3, R["objet"], bevel=0.012)
             c.location = (x, y, h); c.rotation_euler = (0, 0, math.radians(20 * side))
-        else:
+        elif kd == "vase":
             vv = lathe(f"Objet_{idx}_vase", vase, R["objet"]); vv.location = (x, y, h)
         zc = WH + RISE * math.sin(math.acos(min(abs(x) / HW, 1)))
         fx = lathe(f"Spot_{idx}", [(0, 0), (0.055, 0), (0.065, 0.09), (0, 0.09)], R["lum"], 20); fx.location = (x * 0.97, y, zc - 0.12)
@@ -226,8 +227,6 @@ bpy.context.view_layer.objects.active = props[0]
 bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="BOUNDS")
 bpy.ops.object.select_all(action="DESELECT")
 
-if ch:
-    ch.location = (0, 0, 0.014); ch.rotation_euler = (0, 0, math.radians(-90))
 cam = bpy.data.objects.get("Camera")
 if cam:
     cam.location = (-L / 2 + 0.45, 0, 1.6)
