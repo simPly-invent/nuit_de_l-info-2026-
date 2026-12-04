@@ -1,7 +1,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getWagon, getWagons, getObjet } from '../api.js'
+import { getWagon, getWagons, getObjet, getUtilisateur } from '../api.js'
 import { prechargerWagon } from '../modeles.js'
 import BarreWagon from '../components/BarreWagon.vue'
 import SceneWagon from '../components/SceneWagon.vue'
@@ -27,12 +27,20 @@ const cible = ref(null) // ce qui est sous le viseur : { type, id, proche }
 const listeOuverte = ref(false)
 const objetOuvert = ref(null) // id de l'objet dont le billet est affiché
 const modeMascotte = ref(localStorage.getItem('mode-mascotte') || 'bavard')
-const messageMascotte = ref(
-  t(
-    'Bienvenue à bord ! Regardez autour de vous, il y a des trésors dans ce wagon.',
-    'Welcome aboard! Look around, there are treasures in this wagon.',
-  ),
-)
+
+// Le chef de bord appelle le visiteur par son pseudo s'il s'est connecté (page /connexion).
+// Demandé une seule fois à l'API ; sans API ou sans connexion, il parle sans prénom.
+const prenom = ref('')
+const utilisateur = getUtilisateur().catch(() => null)
+const avecPrenom = (debut) => (prenom.value ? `${debut}, ${prenom.value}` : debut) // « Bienvenue à bord, Wassim »
+
+function bienvenue() {
+  return t(
+    `${avecPrenom('Bienvenue à bord')} ! Regardez autour de vous, il y a des trésors dans ce wagon.`,
+    `${avecPrenom('Welcome aboard')}! Look around, there are treasures in this wagon.`,
+  )
+}
+const messageMascotte = ref(bienvenue())
 const objetsDecouverts = reactive(new Set())
 let timerSurvol = null
 let timerInactivite = null
@@ -110,10 +118,12 @@ const entree = ref('debut') // 'debut' : on arrive · 'arriere' / 'fond' : on vi
 
 async function ouvrirWagon(id) {
   try {
-    const [w, liste] = await Promise.all([getWagon(id), getWagons()]) // déjà en mémoire si préchargé : immédiat
+    // Déjà en mémoire si préchargé : immédiat (l'utilisateur n'est demandé qu'une fois, au premier wagon)
+    const [w, liste, connecte] = await Promise.all([getWagon(id), getWagons(), utilisateur])
     if (String(route.params.id) !== String(id)) return // on est déjà passé à un autre wagon
     erreur.value = ''
     entree.value = ['arriere', 'fond'].includes(history.state?.entree) ? history.state.entree : 'debut'
+    prenom.value = connecte?.profile?.username || ''
     // Tout ce qui dépendait de l'ancien wagon repart de zéro
     cible.value = null
     listeOuverte.value = false
@@ -121,13 +131,7 @@ async function ouvrirWagon(id) {
     objetsDecouverts.clear()
     dernierObjetAnnonce = null
     clearTimeout(timerSurvol)
-    messageMascotte.value =
-      modeMascotte.value === 'bavard'
-        ? t(
-            'Bienvenue à bord ! Regardez autour de vous, il y a des trésors dans ce wagon.',
-            'Welcome aboard! Look around, there are treasures in this wagon.',
-          )
-        : ''
+    messageMascotte.value = modeMascotte.value === 'bavard' ? bienvenue() : ''
     wagons.value = liste
     wagon.value = w
     document.title = `Wagon ${w.debut}-${w.fin} · Musée-Train 2046`
@@ -153,7 +157,7 @@ onMounted(() => {
   window.addEventListener('keydown', entreeClavier)
   window.addEventListener('pointermove', resetInactivite)
   timerBavard = setInterval(() => {
-    if (modeMascotte.value === 'bavard' && actif.value) message(t('Alors, quelle découverte vous a le plus surpris ?', 'So, which discovery surprised you the most?'))
+    if (modeMascotte.value === 'bavard' && actif.value) message(t(`${avecPrenom('Alors')}, quelle découverte vous a le plus surpris ?`, `${avecPrenom('So')}, which discovery surprised you the most?`))
   }, 45000)
 })
 onUnmounted(() => {
@@ -175,8 +179,8 @@ function passerFrontiere() {
   if (modeMascotte.value === 'silencieux') return
   message(
     t(
-      'Bienvenue en France ! Nous venons de passer la frontière : le musée vous parle de nouveau en français.',
-      'Welcome to the United Kingdom! We have just crossed the border: the museum now speaks English.',
+      `${avecPrenom('Bienvenue en France')} ! Nous venons de passer la frontière : le musée vous parle de nouveau en français.`,
+      `${avecPrenom('Welcome to the United Kingdom')}! We have just crossed the border: the museum now speaks English.`,
     ),
   )
   resetInactivite()
@@ -230,7 +234,7 @@ function cliquer(c) {
 // Porte touchée en marchant (ou cliquée) : on passe directement dans le wagon voisin
 function passerPorte(id, enMarchant = false) {
   if (id === 'suivant' && objetsDecouverts.size === 0 && modeMascotte.value !== 'silencieux') {
-    message(t('Avant de repartir, découvrons au moins un objet de ce wagon !', "Before moving on, let's discover at least one object in this wagon!"))
+    message(t(`${avecPrenom('Avant de repartir')}, découvrons au moins un objet de ce wagon !`, `${avecPrenom('Before moving on')}, let's discover at least one object in this wagon!`))
     return
   }
   const voisin = id === 'suivant' ? suivant.value : precedent.value

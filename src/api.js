@@ -107,8 +107,12 @@ export function envoyerFormulaire(action, valeurs) {
   })
 }
 
-/** L'utilisateur connecté { id, email, profile }, ou null */
+// Sans adresse d'API (site en ligne sans back), on ne l'appelle pas : personne n'est connecté
+const API_CONFIGUREE = Boolean(import.meta.env.VITE_API_URL) || import.meta.env.DEV
+
+/** L'utilisateur connecté { id, email, profile: { username… } }, ou null */
 export async function getUtilisateur() {
+  if (!API_CONFIGUREE) return null
   try {
     return await appelerApi('/auth/me')
   } catch (e) {
