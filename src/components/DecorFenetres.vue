@@ -1,5 +1,5 @@
 <script setup>
-import { onUnmounted } from 'vue'
+import { onBeforeUnmount, onUnmounted } from 'vue'
 import { useLoop, useTres } from '@tresjs/core'
 import {
   CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, Plane, PlaneGeometry, RepeatWrapping, SRGBColorSpace, Vector3,
@@ -499,6 +499,12 @@ onBeforeRender(({ delta }) => {
   tauAvant = tau
 
   for (const c of couches) c.texture.offset.x = (c.texture.offset.x + (c.sens * c.vitesse * dt) / c.motif) % 1
+})
+
+// Le décor est refait en passant d'un wagon « terre » à un wagon « mer » (SceneWagon.vue, :key), même en plein
+// tunnel : le nouveau repart dehors, donc on prévient qu'on est sorti (thème clair, fin du tremblement)
+onBeforeUnmount(() => {
+  if (dedans) emit('tunnel', false)
 })
 
 onUnmounted(() => {

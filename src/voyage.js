@@ -11,6 +11,11 @@ export const sombre = ref(false) // thème sombre (dans le tunnel)
 // Pas réactif exprès : il change 60 fois par seconde, Vue n'a pas à le suivre.
 export const trajet = { nuit: 0 }
 
+/** Dès 2027, le tunnel est un tunnel de verre sous la mer (DecorFenetres.vue), avec des turbulences à l'entrée */
+export function estSousMarin(wagon) {
+  return wagon.debut >= 2027
+}
+
 /** Le texte dans la langue du moment : t('Bonjour', 'Hello') */
 export function t(fr, en) {
   return langue.value === 'en' ? en : fr
