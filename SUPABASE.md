@@ -85,6 +85,8 @@ values (
 
 (En SQL, une apostrophe dans un texte s'écrit `''` : `l''infiniment`.)
 
+**Pour visiter le train en entier** (8 wagons, de 2006 à 2046) : lancer [`supabase/demo.sql`](supabase/demo.sql) dans le SQL Editor. Il ajoute les 4 wagons du futur et leurs inventions imaginées, et corrige deux détails de la base. On peut le relancer sans risque : rien n'est ajouté en double.
+
 ---
 
 ## 2. Sécurité : lecture seule pour tout le monde (RLS)
