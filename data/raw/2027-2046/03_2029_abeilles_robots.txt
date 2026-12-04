@@ -1,0 +1,48 @@
+POLLIBOT Project — Robot Bees Come to Help Real Bees (2029)
+
+1. Deployment summary
+
+In 2029, the start-up Apis Mechanica, in partnership with INRAE, deploys the first swarms of POLLIBOT B-3 micro-robot pollinators in commercial greenhouses and orchards. These flying robots carry pollen from one flower to another. They are used when pollinating insects are too scarce.
+
+POLLIBOTs do not replace natural pollinators. They serve as a backup solution to save certain harvests.
+
+2. Characteristics of the POLLIBOT B-3
+
+- Wingspan: 3.2 cm
+- Weight: 0.9 gram
+- Wings: 4 flapping wings, 120 beats per second
+- Flight endurance: 22 minutes, then automatic return to the charging hive
+- Pollen collection: slightly sticky ionic-gel brush
+- Flower recognition: mini-camera and on-board neural network
+
+Each swarm has 250 robots controlled by a hive station that recharges the batteries, calculates the areas to pollinate and avoids collisions.
+
+3. Pilot sites
+
+- Tomato greenhouses in Almería (Spain): yield up 19% over the 2029 season.
+- Apple orchards in the Limousin (France): pollination of 140 hectares during a frost that had killed a large share of local bee colonies.
+- Almond orchards in California (United States): test on 60 hectares, complementing rented hives.
+
+4. Rules of use
+
+INRAE published a coexistence charter:
+
+1. POLLIBOTs are not released into the wild; they stay in greenhouses or in agricultural areas marked out by beacons.
+2. They must give way to insects: a sensor detects bees and the robot moves away from a flower already visited by an insect.
+3. Their use does not replace obligations to protect bees (hedgerows, pesticide reduction).
+4. Robots that are out of service are collected; their shell is 92% recyclable.
+
+5. Limits
+
+- High cost: approximately €45,000 per swarm, hive station included.
+- Efficiency 3 to 5 times lower than a bee colony in the open field.
+- Wind sensitivity: flight impossible above 25 km/h.
+- Not suited to deep-corolla flowers (red clover, for example).
+
+6. Context
+
+Since the 1990s, populations of pollinating insects have fallen sharply because of pesticides, parasites (varroa), habitat loss and climate change. Yet a large share of food crops depends on insect pollination. The POLLIBOT project grew out of one observation: in a local crisis, farmers had no quick solution.
+
+7. Public debate
+
+Associations, including the collective "Bees First" (Abeilles d'abord), fear that these robots will be used as an excuse to stop protecting real bees. Apis Mechanica therefore donates 3% of its revenue to insect habitat restoration programmes.

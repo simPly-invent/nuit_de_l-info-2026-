@@ -25,19 +25,26 @@ const secours = [-6, 0, 6].map((x) => {
   return lampe
 })
 
-// Les lampes du modèle, trouvées une fois le .glb chargé (on regarde deux fois par seconde tant qu'il n'est pas là)
+// Les lampes du modèle, cherchées dix fois par seconde. On ne s'arrête pas une fois trouvées : la scène reste la même
+// d'un wagon à l'autre (App.vue, meta.cle) et le décor du wagon suivant arrive avec ses propres lampes, encore réglées
+// à la valeur exportée (des milliers de candelas : lumière saturée). Chaque recherche les remplace.
 const { renderer, scene } = useTres()
 let lampesModele = []
 let prochaineRecherche = 0
 function chercherLampes(temps) {
-  if (lampesModele.length || temps < prochaineRecherche) return
-  prochaineRecherche = temps + 0.5
+  if (temps < prochaineRecherche) return
+  prochaineRecherche = temps + 0.1 // au plus 1/10 s de lumière trop forte à l'arrivée d'un décor
   const trouvees = []
   scene.value.traverse((o) => {
     if (o.isPointLight && o.name.startsWith('Lampe_bande_')) trouvees.push(o)
   })
   for (const lampe of trouvees) lampe.distance = PORTEE
   lampesModele = trouvees
+}
+
+function reglerLampe(lampe) {
+  lampe.intensity = MathUtils.lerp(JOUR.lampe, NUIT.lampe, nuit)
+  lampe.color.lerpColors(JOUR.couleurLampes, NUIT.couleurLampes, nuit)
 }
 
 let nuit = 0 // suit trajet.nuit en douceur : les yeux s'habituent
@@ -55,10 +62,7 @@ onBeforeRender(({ delta }) => {
     lampe.intensity = MathUtils.lerp(JOUR.secours, NUIT.secours, nuit)
     lampe.color.lerpColors(JOUR.couleurLampes, NUIT.couleurLampes, nuit)
   }
-  for (const lampe of lampesModele) {
-    lampe.intensity = MathUtils.lerp(JOUR.lampe, NUIT.lampe, nuit)
-    lampe.color.lerpColors(JOUR.couleurLampes, NUIT.couleurLampes, nuit)
-  }
+  for (const lampe of lampesModele) reglerLampe(lampe)
   renderer.toneMappingExposure = MathUtils.lerp(JOUR.exposition, NUIT.exposition, nuit)
 })
 </script>

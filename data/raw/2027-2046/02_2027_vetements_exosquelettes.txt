@@ -1,0 +1,46 @@
+MyoWear — Clothing That Augments Human Strength (2027)
+
+1. Introduction
+
+Launched in March 2027 by the Grenoble-based company MyoTex, the MyoWear range is the first line of ultralight motorised clothing sold to the general public and to professionals. A MyoWear looks like a sports bodysuit. It contains artificial muscle fibres that contract when an electric current is applied, like a real muscle.
+
+The garment acts as an extra muscle: it reduces the wearer's effort when carrying a load, walking or standing up.
+
+2. Models in the range
+
+- MyoWear Senior — Target users: older adults, rehabilitation; Weight: 1.1 kg; Maximum assistance: 30% of leg effort; Battery life: 14 h
+- MyoWear Agri — Target users: farmers, labourers; Weight: 2.4 kg; Maximum assistance: 60% of back and arm effort; Battery life: 10 h
+- MyoWear Rescue — Target users: firefighters, rescue workers; Weight: 3.2 kg; Maximum assistance: 80% of back and leg effort; Battery life: 6 h
+
+With the Rescue model, a rescuer can carry a 90 kg victim for 500 metres while feeling an effort comparable to carrying an 18 kg bag.
+
+3. How it works
+
+1. Sensors: 22 pressure and motion sensors built into the fabric measure posture and effort.
+2. Control unit: a box the size of a bank card, placed in the lower back, calculates 500 times per second the assistance to provide.
+3. Active fibres: electroactive polymer fibres contract to support the movement.
+4. Battery: flexible solid-state battery sewn into the belt, rechargeable in 2 hours.
+
+The garment never initiates movement: it amplifies a gesture started by the user. This is the "intention first" principle, required by the European standard EN-17944 on wearable exoskeletons.
+
+4. Safety instructions
+
+- Do not use in heavy rain with the Senior model (not waterproof, IP54 rating).
+- Perform a 3-minute calibration the first time it is used each day.
+- In case of malfunction, an emergency stop button on the left shoulder cuts all assistance in under 50 milliseconds.
+- For older adults, medical advice is recommended before first use.
+
+5. Key figures for the first year
+
+- 210,000 garments sold in Europe in 2027.
+- Prices: €1,900 (Senior), €3,400 (Agri), €6,800 (Rescue).
+- Partial reimbursement of the Senior model by French national health insurance from September 2027.
+- Among farmers who use it, sick leave for back pain fell by 34%, according to a study by the MSA (French agricultural social insurance).
+
+6. Why this innovation
+
+The rigid exoskeletons of the 2010s were heavy (often over 20 kg), expensive and reserved for industry or hospitals. The move to textiles was made possible by advances in electroactive polymers and flexible batteries. The garment was able to move from the factory into everyday life.
+
+7. Links with other innovations
+
+Since 2031, the MyoTex teams have worked with brain-machine interface laboratories (see INNOV-2034-01) so that paralysed people can control a MyoWear with their thoughts.

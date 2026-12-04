@@ -1,0 +1,54 @@
+NeuroBridge 3 — Brain-Machine Interfaces Restore More Lost Functions (2034)
+
+1. Introduction
+
+In 2034, the NeuroBridge 3 implant, developed with the Clinatec research centre in Grenoble, receives its European marketing authorisation. It allows paralysed people to control, by thought:
+
+- robotic arms and hands;
+- a computer, phone or tablet;
+- everyday equipment (wheelchair, lights, doors);
+- MyoWear motorised clothing (see INNOV-2027-02).
+
+Control is much smoother than with previous generations. An experimental version also partially restores touch and, for some blind patients, rudimentary vision.
+
+2. How it works
+
+1. Implant: a 26 mm-diameter disc is placed in the skull bone. It is connected to 4,096 flexible electrodes laid on the surface of the brain, without penetrating the tissue.
+2. Reading: the electrodes record the activity of neurons in the motor cortex when the patient imagines a movement.
+3. Decoding: an artificial intelligence model, trained for about 3 weeks with the patient, translates these signals into commands.
+4. Transmission: the commands are sent wirelessly, in under 15 milliseconds, to the device being controlled.
+5. Sensory feedback (S version): the robotic hand's sensors send signals to the sensory cortex, producing a sensation of contact and pressure.
+
+3. Clinical results
+
+- Typing speed on a computer: 78 words per minute on average, close to the speed of a person using a keyboard.
+- Grasping objects with a robotic hand: 94% success on a standard 30-object test.
+- Return of touch: 11 of 14 patients can tell a smooth surface from a rough one.
+- Vision (NeuroSight programme, 6 patients): perception of simple shapes and contrasts, reading of large letters.
+
+4. Patient FAQ
+
+Who can receive the implant?
+Adults with tetraplegia following a spinal cord injury, amyotrophic lateral sclerosis (ALS) or certain strokes, after evaluation by a specialised team.
+
+Is the operation risky?
+The procedure lasts about 4 hours. The main risk is infection (about 2% of cases, treated with antibiotics).
+
+Can the implant read my thoughts?
+No. It reads only the intention to move in a small area of the brain. It cannot access memories or abstract thoughts.
+
+Is my brain data protected?
+The data is processed inside the implant and in a personal unit. It is never sent over the Internet without explicit consent. The European neurorights regulation of 2033 prohibits its resale.
+
+How long does the battery last?
+The implant recharges wirelessly overnight using an induction pad.
+
+5. Limits
+
+- Decoder recalibration needed about once a month.
+- Cost: €220,000 for the implant and surgery, covered in France for validated indications.
+- Restored vision remains very far from normal vision.
+
+6. Ethical debate
+
+The National Ethics Committee stressed the notion of mental integrity. It called for a total ban on the use of these implants for military or surveillance purposes. Several researchers later warned of the risk of access by autonomous artificial intelligences (see INNOV-2042-01).
