@@ -5,8 +5,11 @@
 //   - le navigateur passe hors ligne (événement « offline », ou déjà hors ligne au chargement) ;
 //   - une requête vers la base (Supabase) échoue : plus de réseau, ou erreur HTTP 5xx ;
 //   - n'importe quelle requête reçoit 502, 503 ou 504 (serveur en panne) ;
-//   - une autre requête échoue ET le site lui-même ne répond plus (vérifié par un « ping »).
-//     Exemple : l'API locale (npm run api) éteinte en dev n'ouvre PAS le jeu.
+//   - le « battement » (toutes les 4 s, onglet visible) ne joint plus Internet : route de santé
+//     de Supabase, ou à défaut une adresse publique 204. Le site servi en local répond toujours,
+//     même Wi-Fi coupé : c'est pour ça qu'on interroge un serveur extérieur ;
+//   - le Wi-Fi change (navigator.connection) ou une requête échoue : on vérifie aussitôt.
+//     Exemple : l'API locale (npm run api) éteinte en dev n'ouvre PAS le jeu (Internet répond).
 // Pour tester : ajouter ?jeu à l'adresse, ou taper lancerJeuHorsLigne() dans la console.
 //
 // Pendant la partie, on revérifie le réseau toutes les 5 s : un bandeau propose
@@ -24,8 +27,13 @@ export const reseau = reactive({
 const URL_BASE = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '')
 const CLE_BASE = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || ''
 const PING = `${import.meta.env.BASE_URL}favicon.svg`
+// Sans Supabase, on teste Internet avec une adresse publique « 204 » (réponse vide, aucune donnée envoyée).
+// Remplaçable par VITE_PING_URL dans .env.
+const PING_EXTERNE = import.meta.env.VITE_PING_URL || 'https://www.gstatic.com/generate_204'
+const INTERVALLE_BATTEMENT = 4000 // ms entre deux vérifications, site ouvert
 let fetchOrigine = null
 let surveillance = 0
+let battement = 0
 
 export function ouvrirJeu(cause = 'Hors ligne') {
   reseau.cause = cause
@@ -52,19 +60,51 @@ export async function siteJoignable() {
   }
 }
 
-/** La base répond-elle ? (petite requête de santé de Supabase) */
-async function baseJoignable() {
-  if (!URL_BASE) return true
+/**
+ * Internet (et la base) répond-il ? Le site servi en local (localhost) répond toujours,
+ * même Wi-Fi coupé : il faut donc interroger un serveur extérieur.
+ * Avec Supabase : sa route de santé (une 5xx = base en panne). Sinon : PING_EXTERNE.
+ */
+async function internetJoignable() {
+  if (!navigator.onLine) return false
+  const delai = AbortSignal.timeout?.(4000)
   try {
-    const r = await fetchOrigine(`${URL_BASE}/auth/v1/health`, { cache: 'no-store', headers: { apikey: CLE_BASE } })
-    return r.ok
+    if (URL_BASE) {
+      const r = await fetchOrigine(`${URL_BASE}/auth/v1/health`, { cache: 'no-store', headers: { apikey: CLE_BASE }, signal: delai })
+      return r.status < 500
+    }
+    // no-cors : la réponse est opaque, mais si elle arrive, Internet marche
+    await fetchOrigine(`${PING_EXTERNE}?t=${Date.now()}`, { mode: 'no-cors', cache: 'no-store', signal: delai })
+    return true
   } catch {
     return false
   }
 }
 
 async function toutRepond() {
-  return (await siteJoignable()) && (await baseJoignable())
+  return (await siteJoignable()) && (await internetJoignable())
+}
+
+const causeCoupure = () => (navigator.onLine && URL_BASE ? 'Base injoignable' : 'Hors ligne')
+
+// Vérifie tout de suite, et ouvre le jeu si ça ne répond plus
+let verificationEnCours = false
+async function verifierMaintenant() {
+  if (reseau.jeuOuvert || verificationEnCours) return
+  verificationEnCours = true
+  try {
+    if (!(await internetJoignable())) ouvrirJeu(causeCoupure())
+  } finally {
+    verificationEnCours = false
+  }
+}
+
+// Battement de cœur : tant que le site est ouvert (et visible), on vérifie la connexion régulièrement
+function demarrerBattement() {
+  clearInterval(battement)
+  battement = setInterval(() => {
+    if (!document.hidden) verifierMaintenant()
+  }, INTERVALLE_BATTEMENT)
 }
 
 function demarrerSurveillance() {
@@ -91,9 +131,9 @@ export function installerSurveillanceReseau() {
     try {
       reponse = await fetchOrigine(...args)
     } catch (erreur) {
-      if (erreur?.name !== 'AbortError') {
+      if (erreur?.name !== 'AbortError' && erreur?.name !== 'TimeoutError') {
         if (versLaBase(url)) ouvrirJeu('Base injoignable')
-        else siteJoignable().then((ok) => !ok && ouvrirJeu('Hors ligne'))
+        else verifierMaintenant()
       }
       throw erreur
     }
@@ -110,6 +150,11 @@ export function installerSurveillanceReseau() {
   window.addEventListener('online', async () => {
     reseau.enLigne = await toutRepond()
   })
+
+  // Wi-Fi coupé / changé : Chrome et Edge le signalent ici, on vérifie aussitôt
+  navigator.connection?.addEventListener?.('change', () => verifierMaintenant())
+  document.addEventListener('visibilitychange', () => !document.hidden && verifierMaintenant())
+  demarrerBattement()
 
   if (!navigator.onLine) ouvrirJeu('Hors ligne')
   if (new URLSearchParams(location.search).has('jeu')) ouvrirJeu('Mode test')
