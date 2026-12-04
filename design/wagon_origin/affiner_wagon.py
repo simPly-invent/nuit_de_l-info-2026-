@@ -184,4 +184,26 @@ for o in coll.all_objects:
     if o.type == "MESH" and o.name.startswith(("CadreF_", "PorteBagages")) and not any(m.type == "BEVEL" for m in o.modifiers):
         b = o.modifiers.new("Chanfrein", "BEVEL"); b.width = 0.006; b.segments = 2; b.limit_method = "ANGLE"
 
+# ---------------------------------------------------------------- éclairage
+# Plus de spots sur les côtés (lampe + source). Au milieu, la grande lumière de zone (« Ambiance »)
+# devient une ligne de lampes ponctuelles sous toute la bande lumineuse, tous les mètres :
+# contrairement aux lumières de zone, elles s'exportent dans le .glb (KHR_lights_punctual).
+for o in list(coll.all_objects):
+    if o.name.startswith(("Spot_", "SpotLight_", "Lampe_bande_")) or o.name == "Ambiance":
+        bpy.data.objects.remove(o, do_unlink=True)
+for blocs in (bpy.data.meshes, bpy.data.lights):
+    for b_ in list(blocs):
+        if b_.users == 0:
+            blocs.remove(b_)
+LAMPES = 20
+for k in range(LAMPES):
+    x = -9.5 + k * 19 / (LAMPES - 1)
+    ld = bpy.data.lights.new(f"Lampe_bande_{k}", "POINT")
+    ld.energy = 30  # W : 20 × 30 W, à peu près la puissance de l'ancienne lumière de zone
+    ld.color = (1.0, 0.96, 0.88)  # blanc chaud, comme la bande
+    ld.shadow_soft_size = 0.2
+    lo = bpy.data.objects.new(f"Lampe_bande_{k}", ld)
+    coll.objects.link(lo); lo.parent = root
+    lo.location = (x, 0, 2.86)  # juste sous la bande (z = 2,9)
+
 print("ok", len(coll.all_objects), "objets")
